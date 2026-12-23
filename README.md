@@ -2,7 +2,7 @@
 
 A Home Assistant dashboard card for your home bar. Enter the bottles you own and it shows which cocktails you can mix right now, which ones are missing a single ingredient, and what to buy next.
 
-> Interface and recipes in **English** and **German**. The card follows the language of Home Assistant, or you pick one in its settings.
+> This card is in **English**. 🇩🇪 Auf Deutsch gibt es sie als eigene Karte: [barkeeper-card-de](https://github.com/caterashi/barkeeper-card-de)
 
 ![Barkeeper Card](docs/bar.jpg)
 
@@ -17,7 +17,6 @@ A Home Assistant dashboard card for your home bar. Enter the bottles you own and
 - Filter by spirit, search by name or ingredient, random pick
 - *What to buy?* works out which purchases unlock the most new cocktails
 - Missing ingredients go to your shopping list with one tap
-- English and German, switchable
 - Garnish never blocks a cocktail
 - Scale a recipe from 1 to 4 drinks
 - Favorites and star ratings
@@ -57,7 +56,6 @@ shopping_list: todo.shopping_list
 | --- | --- | --- |
 | `bottles` | `todo.bar` | To-do list that holds your bottles |
 | `shopping_list` | `todo.shopping_list` | List for missing ingredients |
-| `language` | `auto` | `auto`, `en` or `de`. `auto` follows Home Assistant: German for German, English for everything else |
 | `favorites` | – | To-do list for favorites and ratings, shared by all devices. Without it they stay in the browser |
 | `recipes` | – | URL of a JSON file with your own recipes, e.g. `/local/my-cocktails.json` |
 | `builtin` | `true` | Show the built-in recipes |
@@ -80,7 +78,6 @@ The file is a list. Only `n` and `ing` are required. A recipe with the same name
     "n": "My Spritz",
     "ing": [["Aperol", "6 cl"], ["Prosecco", "9 cl"], ["Orange", "1 slice"]],
     "en": "Pour everything over ice in a wine glass.",
-    "de": "Alles auf Eis in ein Weinglas geben.",
     "glas": "Wine glass",
     "alc": "Alcoholic",
     "img": "/local/my-spritz.jpg",
@@ -89,11 +86,11 @@ The file is a list. Only `n` and `ing` are required. A recipe with the same name
 ]
 ```
 
-`alc` is `Alcoholic` or `Non alcoholic`. Ingredient names can be German or English. If only one of `en` and `de` is given, both languages show it.
+`alc` is `Alcoholic` or `Non alcoholic`. `en` holds the instructions.
 
 ## Development
 
-`node build.mjs` puts `src/recipes.json`, the English texts from `src/en.json` and the version from `package.json` into `dist/barkeeper-card.js`. There are no dependencies.
+`src/` is shared by the English and the German card. `node build.mjs` writes the English card to `dist/`, `node build.mjs de ../barkeeper-card-de` writes the German one to its own repository. There are no dependencies. Install only one of the two, both use the type `custom:barkeeper-card`.
 
 ## Credits
 

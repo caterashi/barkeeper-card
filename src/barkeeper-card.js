@@ -2,23 +2,18 @@
 // Quelle: https://github.com/caterashi/barkeeper-card – Lizenz: MIT
 (() => {
   const VERSION = '__VERSION__';
-  // Sprache der Oberfläche: Deutsch steht im Code, Englisch in src/en.json. L('Text {0}', wert) übersetzt.
-  const EN_TEXT = __EN__;
-  let LANG = 'de';
-  const L = (s, ...w) => { const t = LANG === 'en' && EN_TEXT.ui[s] !== undefined ? EN_TEXT.ui[s] : s; return w.length ? t.replace(/\{(\d)\}/g, (_, i) => w[i]) : t; };
-  const seitenSprache = () => (String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en');
+  // Jede Ausgabe enthält genau eine Sprache. Der Quelltext ist deutsch, build.mjs setzt für die englische Ausgabe src/en.json ein.
+  const LANG = '__LANG__', MENGEN = __MENGEN__;
+  const L = (s, ...w) => (w.length ? s.replace(/\{(\d)\}/g, (_, i) => w[i]) : s);
   const REZEPTE = __REZEPTE__;
   // Zutaten: englischer Name | deutscher Name | Schluessel. "familie/sorte": eine Flasche ohne Sorte (z. B. Limette) deckt jede Sorte
   // der Familie ab, eine bestimmte Sorte nur sich selbst und das allgemeine Rezept. "*" gilt immer als vorhanden.
   const ZUTATEN = "gin|Gin|gin\nvodka|Wodka|wodka\nabsolut vodka|Wodka|wodka\nlemon juice|Zitronensaft|zitrone/saft\nfresh lemon juice|Zitronensaft|zitrone/saft\nlemon|Zitrone|zitrone\nlemon peel|Zitronenschale|zitrone/schale\nsugar|Zucker|*\nice|Eis|*\nice cubes|Eis|*\ncrushed ice|Eis|*\ncubed ice|Eis|*\nwater|Wasser|*\nsalt|Salz|*\npepper|Pfeffer|*\nblack pepper|Schwarzer Pfeffer|*\nsoda water|Sodawasser|*\nclub soda|Sodawasser|*\ncarbonated water|Sodawasser|*\npowdered sugar|Staubzucker|*\nbrown sugar|Brauner Zucker|*\ndemerara sugar|Brauner Zucker|*\nsugar syrup|Zuckersirup|*\nsimple syrup|Zuckersirup|*\norange juice|Orangensaft|orange/saft\norange|Orange|orange\norange peel|Orangenschale|orange/schale\norange spiral|Orangenschale|orange/schale\nblood orange|Blutorange|blutorange\nlime juice|Limettensaft|limette/saft\nfresh lime juice|Limettensaft|limette/saft\nlime|Limette|limette\nlime peel|Limettenschale|limette/schale\nroses sweetened lime juice|Lime Juice Cordial (gesüßt)|limecordial\nlimeade|Limettenlimonade|limettenlimo\ngrenadine|Grenadine|grenadine\nlight rum|Weißer Rum|rum/weiss\nwhite rum|Weißer Rum|rum/weiss\nsilver rum|Weißer Rum|rum/weiss\nrum|Rum|rum\ndark rum|Brauner Rum|rum/braun\ngold rum|Goldener Rum|rum/gold\nañejo rum|Gereifter Rum (Añejo)|rum/gold\nblackstrap rum|Dunkler Rum (Blackstrap)|rum/braun\nspiced rum|Spiced Rum|rumspiced\n151 proof rum|Overproof-Rum (75 %)|overproof\nbacardi limon|Bacardi Limón|bacardilimon\nmalibu rum|Malibu (Kokosrum)|kokoslikoer\ncoconut liqueur|Kokoslikör|kokoslikoer\ncachaca|Cachaça|cachaca\ntriple sec|Triple Sec|orangenlikoer\ncointreau|Cointreau|orangenlikoer\norange curacao|Orange Curaçao|orangenlikoer\ngrand marnier|Grand Marnier|orangenlikoer\nblue curacao|Blue Curaçao|bluecuracao\nmilk|Milch|milch\ncoffee|Kaffee|kaffee\nespresso|Espresso|kaffee\ndry vermouth|Trockener Wermut|wermut/trocken\nsweet vermouth|Roter Wermut|wermut/rot\nrosso vermouth|Roter Wermut|wermut/rot\nvermouth|Wermut|wermut\ndubonnet rouge|Dubonnet Rouge|dubonnet\nlillet blanc|Lillet Blanc|lillet\nlillet|Lillet|lillet\npineapple juice|Ananassaft|ananas/saft\npineapple|Ananas|ananas/frucht\npineapple syrup|Ananassirup|ananassirup\ntequila|Tequila|tequila\nmezcal|Mezcal|mezcal\namaretto|Amaretto|amaretto\nkahlua|Kahlúa|kaffeelikoer\ncoffee liqueur|Kaffeelikör|kaffeelikoer\ntia maria|Tia Maria|kaffeelikoer\ncoffee brandy|Kaffeelikör|kaffeelikoer\negg white|Eiweiß|ei\negg|Ei|ei\negg yolk|Eigelb|ei\nbaileys irish cream|Baileys|irishcream\nirish cream|Irish Cream|irishcream\nmint|Minze|minze\nangostura bitters|Angostura Bitter|angostura\nbitters|Angostura Bitter|angostura\norange bitters|Orangenbitter|orangenbitter\npeach bitters|Pfirsichbitter|pfirsichbitter\npeychaud bitters|Peychaud's Bitter|peychaud\nmaraschino cherry|Cocktailkirsche|kirsche\ncherry|Cocktailkirsche|kirsche\ncherries|Kirschen|kirsche\nmaraschino liqueur|Maraschino|maraschino\ncranberry juice|Cranberrysaft|cranberrysaft\nscotch|Scotch|whisky/scotch\nblended scotch|Scotch|whisky/scotch\nislay single malt scotch|Islay Single Malt|islay\njohnnie walker|Johnnie Walker|whisky/scotch\nwhiskey|Whiskey|whisky\nwhisky|Whisky|whisky\nblended whiskey|Blended Whiskey|whisky/blended\nbourbon|Bourbon|whisky/bourbon\njim beam|Jim Beam (Bourbon)|whisky/bourbon\nwild turkey|Wild Turkey (Bourbon)|whisky/bourbon\njack daniels|Jack Daniel's|whisky/tennessee\ntennessee whiskey|Tennessee Whiskey|whisky/tennessee\nirish whiskey|Irish Whiskey|whisky/irish\nrye whiskey|Rye Whiskey|whisky/rye\nrye|Rye Whiskey|whisky/rye\ncrown royal|Crown Royal (Kanada)|whisky/kanada\nsouthern comfort|Southern Comfort|southerncomfort\nyukon jack|Yukon Jack|yukonjack\ndrambuie|Drambuie|drambuie\nbrandy|Weinbrand|weinbrand\ncognac|Cognac|weinbrand/cognac\napple brandy|Apfelbrand|apfelbrand\napplejack|Apfelbrand (Applejack)|apfelbrand\napricot brandy|Marillenlikör|marillenlikoer\ncherry brandy|Kirschlikör|kirschlikoer\ncherry heering|Kirschlikör (Heering)|kirschlikoer\ncherry liqueur|Kirschlikör|kirschlikoer\nblackberry brandy|Brombeerlikör|brombeerlikoer\ncreme de mure|Brombeerlikör (Crème de Mûre)|brombeerlikoer\npeach brandy|Pfirsichlikör|pfirsichlikoer\npeach schnapps|Pfirsichlikör|pfirsichlikoer\npeachtree schnapps|Pfirsichlikör|pfirsichlikoer\npisco|Pisco|pisco\ncoca-cola|Cola|cola\npepsi cola|Cola|cola\nlight cream|Sahne|sahne\ncream|Sahne|sahne\nheavy cream|Schlagsahne|sahne\nwhipping cream|Schlagsahne|sahne\nhalf-and-half|Kaffeesahne|sahne\nwhipped cream|Geschlagene Sahne|sahne\ncream of coconut|Kokoscreme|kokoscreme\ncoconut milk|Kokosmilch|kokosmilch\ncoconut syrup|Kokossirup|kokossirup\ntonic water|Tonic Water|tonic\ntonic|Tonic Water|tonic\nbitter lemon|Bitter Lemon|bitterlemon\nschweppes russchian|Schweppes Russchian|russchian\nginger ale|Ginger Ale|gingerale\nginger beer|Ginger Beer|gingerbeer\nroot beer|Root Beer|rootbeer\nsarsaparilla|Root Beer (Sarsaparilla)|rootbeer\nlemon-lime soda|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\nsprite|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\n7-up|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\nlemonade|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\ncarbonated soft drink|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\npink lemonade|Pink Lemonade|pinklemonade\nfresca|Grapefruitlimonade|grapefruitlimo\nsurge|Mountain Dew|mountaindew\nmountain dew|Mountain Dew|mountaindew\ndr. pepper|Dr Pepper|drpepper\ngrape soda|Traubenlimonade|traubenlimo\nzima|Zitronen-Mischgetränk mit Alkohol|zima\ngrapefruit juice|Grapefruitsaft|grapefruitsaft\napple juice|Apfelsaft|apfelsaft\npassion fruit juice|Maracujasaft|maracujasaft\ngrape juice|Traubensaft|traubensaft\ntomato juice|Tomatensaft|tomatensaft\nfruit juice|Fruchtsaft|fruchtsaft\nfruit punch|Früchtepunsch|fruchtpunsch\npomegranate juice|Granatapfelsaft|granatapfelsaft\ncherry juice|Kirschsaft|kirschsaft\npeach nectar|Pfirsichnektar|pfirsichnektar\napricot nectar|Marillennektar|marillennektar\nnutmeg|Muskatnuss|muskat\nvanilla extract|Vanilleextrakt|vanille\nvanilla|Vanille|vanille\nvanilla syrup|Vanillesirup|vanillesirup\nalmond flavoring|Mandelaroma|mandelaroma\nred wine|Rotwein|wein/rot\nwhite wine|Weißwein|wein/weiss\nrose|Roséwein|wein/rose\nwine|Wein|wein\nport|Portwein|portwein\nruby port|Portwein (Ruby)|portwein\nsherry|Sherry|sherry\nprosecco|Prosecco|schaumwein\nchampagne|Champagner|schaumwein\nsweet and sour|Sweet-and-Sour-Mix|sourmix\nsour mix|Sweet-and-Sour-Mix|sourmix\ndaiquiri mix|Daiquiri-Mix|daiquirimix\npina colada mix|Piña-Colada-Mix|pinacoladamix\nsambuca|Sambuca|anislikoer\nblack sambuca|Schwarzer Sambuca|anislikoer\nanis|Anislikör|anislikoer\nanisette|Anislikör|anislikoer\nouzo|Ouzo|ouzo\nricard|Pastis (Ricard)|pastis\npernod|Pernod|pastis\nabsinthe|Absinth|absinth\nyoghurt|Joghurt|joghurt\ncampari|Campari|campari\naperol|Aperol|aperol\ncreme de cacao|Crème de Cacao|kakaolikoer\ndark creme de cacao|Dunkle Crème de Cacao|kakaolikoer\nchocolate liqueur|Schokoladenlikör|kakaolikoer\ngodiva liqueur|Schokoladenlikör (Godiva)|kakaolikoer\ngalliano|Galliano|galliano\ncinnamon|Zimt|zimt\nbeer|Bier|bier\nlager|Bier (Lager)|bier\ncorona|Bier (Corona)|bier\nguinness stout|Guinness|stout\ncider|Cider|cider\ncloves|Nelken|nelken\nginger|Ingwer|ingwer\nginger syrup|Ingwersirup|ingwersirup\nchambord raspberry liqueur|Himbeerlikör (Chambord)|himbeerlikoer\nraspberry liqueur|Himbeerlikör|himbeerlikoer\nraspberry syrup|Himbeersirup|himbeersirup\ngreen chartreuse|Chartreuse (grün)|chartreuse/gruen\nyellow chartreuse|Chartreuse (gelb)|chartreuse/gelb\nolive|Olive|olive\nolive brine|Olivenlake|olive\nhoney|Honig|honig\nhoney syrup|Honigsirup|honig\nbenedictine|Bénédictine|benedictine\ncreme de cassis|Crème de Cassis|cassis\nblackcurrant cordial|Johannisbeersirup|johannisbeersirup\nlimoncello|Limoncello|limoncello\ngoldschlager|Goldschläger (Zimtlikör)|zimtlikoer\nhot damn|Zimtlikör|zimtlikoer\nfirewater|Zimtlikör|zimtlikoer\njägermeister|Jägermeister|jaegermeister\njagermeister|Jägermeister|jaegermeister\nmidori melon liqueur|Melonenlikör (Midori)|melonenlikoer\nmelon liqueur|Melonenlikör|melonenlikoer\nchocolate|Schokolade|schokolade\nchocolate syrup|Schokoladensirup|schokosirup\nhot chocolate|Heiße Schokolade|heisseschokolade\ncocoa powder|Kakaopulver|kakao\nelderflower cordial|Holunderblütensirup|holundersirup\nst. germain|Holunderlikör (St-Germain)|holunderlikoer\nst-germain|Holunderlikör (St-Germain)|holunderlikoer\nstrawberries|Erdbeeren|erdbeeren\nstrawberry liqueur|Erdbeerlikör|erdbeerlikoer\nstrawberry schnapps|Erdbeerlikör|erdbeerlikoer\ntea|Tee|tee\niced tea|Eistee|eistee\naverna|Averna|amaro\namaro|Amaro|amaro\namaro montenegro|Amaro Montenegro|amaro\nfrangelico|Haselnusslikör (Frangelico)|haselnusslikoer\nabsolut citron|Zitronenwodka|wodkazitrone\nvanilla vodka|Vanillewodka|wodkavanille\npeach vodka|Pfirsichwodka|wodkapfirsich\ncranberry vodka|Cranberrywodka|wodkacranberry\nlime vodka|Limettenwodka|wodkalimette\nraspberry vodka|Himbeerwodka|wodkahimbeer\nabsolut kurant|Johannisbeerwodka|wodkajohannisbeere\nabsolut peppar|Pfefferwodka|wodkapfeffer\nsloe gin|Schlehenlikör (Sloe Gin)|sloegin\ntabasco sauce|Tabasco|tabasco\nhot sauce|Scharfe Sauce|tabasco\nworcestershire sauce|Worcestersauce|worcester\nsoy sauce|Sojasauce|sojasauce\neverclear|Hochprozentiger Alkohol (95 %)|neutralalkohol\ngrain alcohol|Hochprozentiger Alkohol (95 %)|neutralalkohol\ncondensed milk|Kondensmilch (gezuckert)|kondensmilch\napple|Apfel|apfel\napfelkorn|Apfelkorn|apfelkorn\nkiwi|Kiwi|kiwi\nkiwi liqueur|Kiwilikör|kiwilikoer\nkool-aid|Kool-Aid (Getränkepulver)|koolaid\nmango|Mango|mango\npapaya|Papaya|papaya\nbanana|Banane|banane\nbanana liqueur|Bananenlikör|bananenlikoer\ncreme de banane|Bananenlikör|bananenlikoer\npisang ambon|Pisang Ambon|pisangambon\npassoa|Maracujalikör (Passoã)|maracujalikoer\npassion fruit syrup|Maracujasirup|maracujasirup\norgeat syrup|Mandelsirup (Orgeat)|mandelsirup\nfalernum|Falernum|falernum\ncardamom|Kardamom|kardamom\nwhite creme de menthe|Pfefferminzlikör (weiß)|minzlikoer\ngreen creme de menthe|Pfefferminzlikör (grün)|minzlikoer\nberliner luft|Berliner Luft|minzlikoer\nrumple minze|Pfefferminzlikör (Rumple Minze)|minzlikoer\npeppermint schnapps|Pfefferminzlikör|minzlikoer\nmint syrup|Minzsirup|minzsirup\nvanilla ice-cream|Vanilleeis|vanilleeis\nsherbet|Sorbet|sorbet\nfruit|Früchte|fruechte\nblackberries|Brombeeren|brombeeren\nrosemary|Rosmarin|rosmarin\nrosemary syrup|Rosmarinsirup|rosmarinsirup\nlavender|Lavendel|lavendel\nthyme|Thymian|thymian\nblueberry schnapps|Heidelbeerlikör|heidelbeerlikoer\nbutterscotch schnapps|Karamelllikör|karamelllikoer\nwormwood|Wermutkraut|wermutkraut\ncaramel coloring|Zuckercouleur|zuckercouleur\nsirup of roses|Rosensirup|rosensirup\nred chili flakes|Chiliflocken|chili\ncayenne pepper|Cayennepfeffer|chili\nfigs|Feigen|feigen\ncorn syrup|Maissirup|maissirup\nmaple syrup|Ahornsirup|ahornsirup\nagave syrup|Agavendicksaft|agavendicksaft\nbutter|Butter|butter\nmarshmallows|Marshmallows|marshmallows\njello|Götterspeisepulver|goetterspeise\ncumin seed|Kreuzkümmel|kreuzkuemmel\nasafoetida|Asant|asant\ncelery salt|Selleriesalz|selleriesalz\ncoriander|Koriander|koriander\nallspice|Piment|piment\ncucumber|Gurke|gurke\noreo cookie|Oreo-Kekse|oreo\nadvocaat|Eierlikör|eierlikoer\nramazzotti|Ramazzotti|amaro\namaro nonino|Amaro Nonino|amaro\ncynar|Cynar|amaro\nfernet branca|Fernet-Branca|fernet\nsekt|Sekt|schaumwein\npastis|Pastis|pastis\nslivovitz|Slivovitz|slivovitz\nrakija|Rakija|rakija\nwilliams|Williams|williams\nmarillenschnaps|Marillenschnaps|marillenschnaps\ncanadian whisky|Kanadischer Whisky|whisky/kanada\norangensaft|Orangensaft|orange/saft\nweisser rum|Weißer Rum|rum/weiss\nsprite / 7up|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\neier|Ei|ei\nzitronen|Zitrone|zitrone\nlimetten|Limette|limette\norangen|Orange|orange\npimm's|Pimm's No. 1|pimms\nsuze|Enzianlikör (Suze)|suze\nlicor 43|Licor 43|licor 43\nbasil|Basilikum|basilikum";
   const EN = new Map(), DE = new Map(), TITEL = new Map();
   ZUTATEN.split('\n').forEach((l) => {
-    const [en, de, k] = l.split('|'), alt = DE.get(de.toLowerCase());
-    const name = alt ? alt.en : EN_TEXT.zutaten[de] || en[0].toUpperCase() + en.slice(1);
-    const e = { de, en: name, k, get t() { return LANG === 'en' ? this.en : this.de; } };
-    EN.set(en, e); if (!alt) DE.set(de.toLowerCase(), e); if (!TITEL.has(k)) TITEL.set(k, e);
+    const [en, t, k] = l.split('|'), e = { t, en: en[0].toUpperCase() + en.slice(1), k };
+    EN.set(en, e); if (!DE.has(t.toLowerCase())) DE.set(t.toLowerCase(), e); if (!TITEL.has(k)) TITEL.set(k, e);
   });
-  DE.forEach((e) => { const n = e.en.toLowerCase(); if (!EN.has(n)) EN.set(n, e); });
   const kanon = (n) => {
     const a = String(n || '').toLowerCase().trim(), b = a.replace(/\s*\([^)]*\)\s*$/, '');
     return EN.get(a) || DE.get(a) || EN.get(b) || DE.get(b) || { t: String(n || '').trim(), k: b, frei: true };
@@ -30,11 +25,7 @@
   };
   const KATEGORIE = { 'Ordinary Drink': 'Longdrink', Cocktail: 'Cocktail', Shot: 'Shot', 'Punch / Party Drink': 'Bowle & Party', 'Coffee / Tea': 'Kaffee & Tee',
     'Homemade Liqueur': 'Hausgemachter Likör', Beer: 'Bier', 'Soft Drink': 'Softdrink', Cocoa: 'Kakao', Shake: 'Shake', 'Other / Unknown': 'Sonstiges', 'Other/Unknown': 'Sonstiges' };
-  const GLAS = { 'beer glass': 'Bierglas', 'beer mug': 'Bierkrug', 'beer pilsner': 'Pilsglas', 'white wine glass': 'Weißweinglas', 'wine glass': 'Weinglas', 'shot glass': 'Shotglas',
-    'collins glass': 'Longdrinkglas', 'highball glass': 'Longdrinkglas', 'cocktail glass': 'Cocktailglas', 'old-fashioned glass': 'Tumbler', 'whiskey glass': 'Tumbler', 'martini glass': 'Martiniglas',
-    'margarita glass': 'Margaritaglas', 'margarita/coupette glass': 'Margaritaglas', 'champagne flute': 'Sektflöte', 'whiskey sour glass': 'Sourglas', 'punch bowl': 'Bowlenschüssel', 'coupe glass': 'Coupe-Schale',
-    'coffee mug': 'Kaffeebecher', 'pint glass': 'Pintglas', 'hurricane glass': 'Hurricane-Glas', pitcher: 'Krug', 'irish coffee cup': 'Irish-Coffee-Glas', 'mason jar': 'Schraubglas', jar: 'Schraubglas', 'balloon glass': 'Ballonglas',
-    'cordial glass': 'Likörglas', 'brandy snifter': 'Cognacschwenker', 'copper mug': 'Kupferbecher', 'nick and nora glass': 'Nick-&-Nora-Glas', 'pousse cafe glass': 'Schichtglas' };
+  const GLAS = __GLAS__;
   // Illustration für eigene Rezepte ohne Foto: Glas, Eis, Garnitur, Bar-Hintergrund
   const bild = (d, fotos) => {
     if (d.img) return d.img;
@@ -108,8 +99,8 @@
     const b = BRUCH.find(([x]) => Math.abs(rest - x) < 0.05);
     return b ? (g ? g + ' ' : '') + b[1] : String(Math.round(v * 100) / 100).replace('.', ',');
   };
-  const M_RE = new RegExp('(?<![A-Za-zÄÖÜäöüß])(' + Object.keys(EN_TEXT.mengen).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-zÄÖÜäöüß])', 'g');
-  const wort = (s) => (LANG === 'en' ? s.replace(M_RE, (x) => EN_TEXT.mengen[x]).replace(/(\d),(\d)/g, '$1.$2').replace(/(^|\s)([2-9]|\d+[-–]\d+) (strip|slice|cube|piece|wedge|cup|glass|dash|splash|pinch|sprig)(?=$|\s)/g, (_, a, n, x) => `${a}${n} ${x}${/sh$|ch$|ss$/.test(x) ? 'es' : 's'}`) : s);
+  const M_RE = new RegExp('(?<![A-Za-zÄÖÜäöüß])(' + Object.keys(MENGEN).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-zÄÖÜäöüß])', 'g');
+  const wort = (s) => (LANG === 'en' ? s.replace(M_RE, (x) => MENGEN[x]).replace(/(\d),(\d)/g, '$1.$2').replace(/(^|\s)([2-9]|\d+[-–]\d+) (strip|slice|cube|piece|wedge|cup|glass|dash|splash|pinch|sprig)(?=$|\s)/g, (_, a, n, x) => `${a}${n} ${x}${/sh$|ch$|ss$/.test(x) ? 'es' : 's'}`) : s);
   const menge = (m, f) => wort(mengeDe(m, f));
   const mengeDe = (m, f) => {
     const s = (m || '').trim(); if (!s) return '';
@@ -306,11 +297,11 @@
       if (SPRUDEL.test(n) && !/pink lemonade|limeade/.test(n) || /soda water|club soda|carbonated/.test(n)) x.prickelnd += v;
     });
     const t = norm(d.de || d.en), g = new Set(), q = (k) => (x.ges ? x[k] / x.ges : 0);
-    const wasser = /shake|rührglas|kalt rühren|mixing glass|stir until/.test(t) ? 1.22 : /eis\b|\bice\b/.test(t) ? 1.08 : 1;
+    const wasser = d.s !== undefined ? [1, 1.08, 1.22][d.s] : /shake|rührglas|kalt rühren|mixing glass|stir until/.test(t) ? 1.22 : /eis\b|\bice\b/.test(t) ? 1.08 : 1;
     d.vol = d.alc === 'Non alcoholic' ? 0 : x.ges && x.alk ? Math.round(x.alk / (x.ges * wasser) * 100) : null;
     if (q('sauer') >= 0.13) g.add('sauer'); if (q('suess') >= 0.17 && q('suess') > q('sauer') * 0.9) g.add('suess'); if (q('bitter') >= 0.1) g.add('bitter'); if (q('cremig') >= 0.13) g.add('cremig');
     if (q('fruchtig') >= 0.25) g.add('fruchtig'); if (q('prickelnd') >= 0.25) g.add('prickelnd');
-    if (/heiß|erhitz|\bhot\b|heat /.test(t) && !/ice-cream/.test(d.ing.map(([n]) => norm(n)).join()) && !/kalte milch|cold milk|abkühl|kalt stellen|kühlen lassen|cool|chill|ziehen lassen und kalt/.test(t) && !d.ing.some(([n]) => /^ice( cubes)?$/i.test(n))) g.add('heiss');
+    if (d.h !== undefined ? d.h : /heiß|erhitz|\bhot\b|heat /.test(t) && !/ice-cream/.test(d.ing.map(([n]) => norm(n)).join()) && !/kalte milch|cold milk|abkühl|kalt stellen|kühlen lassen|cool|chill|ziehen lassen und kalt/.test(t) && !d.ing.some(([n]) => /^ice( cubes)?$/i.test(n))) g.add('heiss');
     if (d.vol !== null && d.vol > 0 && d.vol <= 9) g.add('leicht'); if (d.vol >= 22) g.add('stark');
     d.ges = g;
   };
@@ -331,17 +322,12 @@
   class BarkeeperCard extends HTMLElement {
     setConfig(config) {
       const alt = this._cfg;
-      this._cfg = Object.assign({ title: 'Bar', language: 'auto', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '' }, config || {});
+      this._cfg = Object.assign({ title: 'Bar', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '' }, config || {});
       this._tab = this._tab || 'kann';
       this._suche = this._suche || '';
       this._basis = this._basis || 'alle';
       this._stil();
       if (alt && this._hass) { this._merk = null; this._favStamp = this._invStamp = undefined; this._laden(); this.hass = this._hass; }
-    }
-    // auto: Sprache von Home Assistant, alles außer Deutsch wird Englisch
-    _sprache() {
-      const w = this._cfg.language, h = this._hass && ((this._hass.locale && this._hass.locale.language) || this._hass.language);
-      return (LANG = w === 'de' || w === 'en' ? w : h ? (/^(de|gsw)/i.test(h) ? 'de' : 'en') : seitenSprache());
     }
     _stil() {
       const w = this._wrap; if (!w) return;
@@ -354,14 +340,13 @@
     }
     static getConfigForm() {
       const liste = { entity: { filter: { domain: 'todo' } } };
-      const T = { title: 'Titel', language: 'Sprache', bottles: 'Liste für deine Flaschen', shopping_list: 'Einkaufsliste', favorites: 'Liste für Favoriten (leer: nur in diesem Browser)',
+      const T = { title: 'Titel', bottles: 'Liste für deine Flaschen', shopping_list: 'Einkaufsliste', favorites: 'Liste für Favoriten (leer: nur in diesem Browser)',
         recipes: 'Eigene Rezepte (Adresse einer JSON-Datei)', builtin: 'Mitgelieferte Rezepte zeigen', photos: 'Fotos laden (von images.unsplash.com)', transparent: 'Ohne eigenen Hintergrund', height: 'Höhe (z. B. 700px)' };
-      const S = (s) => (seitenSprache() === 'en' ? EN_TEXT.ui[s] || s : s);
       return {
-        schema: [{ name: 'title', selector: { text: {} } }, { name: 'language', default: 'auto', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: S('Automatisch') }, { value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }] } } }, { name: 'bottles', required: true, selector: liste }, { name: 'shopping_list', selector: liste }, { name: 'favorites', selector: liste },
+        schema: [{ name: 'title', selector: { text: {} } }, { name: 'bottles', required: true, selector: liste }, { name: 'shopping_list', selector: liste }, { name: 'favorites', selector: liste },
           { name: 'recipes', selector: { text: {} } }, { name: 'builtin', default: true, selector: { boolean: {} } }, { name: 'photos', default: true, selector: { boolean: {} } },
           { name: 'transparent', selector: { boolean: {} } }, { name: 'height', selector: { text: {} } }],
-        computeLabel: (s) => (T[s.name] ? S(T[s.name]) : s.name),
+        computeLabel: (s) => T[s.name] || s.name,
       };
     }
     getGridOptions() { return { columns: 'full', min_columns: 6 }; }
@@ -371,8 +356,7 @@
     set hass(hass) {
       const erst = !this._hass;
       this._hass = hass;
-      const sp = this._sprache();
-      if (erst) { this._aufbauen(); this._lang = sp; this._laden(); } else if (sp !== this._lang) { this._lang = sp; this._schliessen(); this._laden(); }
+      if (erst) { this._aufbauen(); this._laden(); }
       const ek = this.shadowRoot && this.shadowRoot.getElementById('ek'); if (ek && ek.textContent !== this._einkaufZahl()) ek.textContent = this._einkaufZahl();
       const fv = hass.states[this._cfg.favorites], fs = fv ? fv.last_updated : '';
       if (fs !== this._favStamp) { this._favStamp = fs; this._merk = this._merk || new Merk(this._cfg.favorites); this._merk.laden(hass).then(() => { this._render(); if (this._ovArt === 'detail') this._detail(this._ovId); }); }
@@ -407,7 +391,6 @@
       KARTEN.add(this); melden(this, 'ready');
     }
     async _laden() {
-      LANG = this._lang || LANG;
       let l = this._cfg.builtin === false ? [] : REZEPTE.map((d) => Object.assign({}, d)); this._fehler = '';
       if (this._cfg.recipes) {
         try {
@@ -423,7 +406,7 @@
       this._drinks.forEach((d) => {
         d.z = d.ing.map(([n]) => kanon(n));
         d.dk = d.ing.map(([n, m]) => istDeko(d, n, m)); d.muss = d.z.filter((e, i) => !d.dk[i]); profil(d);
-        d.q = norm([d.n].concat(d.ing.map(([n]) => n), d.z.map((e) => (e.frei ? e.t : e.de + ' ' + e.en))).join(' | '));
+        d.q = norm([d.n].concat(d.ing.map(([n]) => n), d.z.map((e) => (e.frei ? e.t : e.t + ' ' + e.en))).join(' | '));
         new Set(d.z.map((e) => e.t)).forEach((t) => { zaehl[t] = zaehl[t] || { n: t, c: 0 }; zaehl[t].c++; });
       });
       KATALOG.forEach((n) => { const t = kanon(n).t; if (!zaehl[t]) zaehl[t] = { n: t, c: 0 }; });
@@ -481,7 +464,6 @@
       return { start, paket, einzeln };
     }
     _kaufen() {
-      LANG = this._lang || LANG;
       const r = this._kaufRechnen(); this._ovArt = 'kauf';
       const wo = (l) => l.slice(0, 6).map((d) => d.n).join(', ') + (l.length > 6 ? ' …' : '');
       const im = new Set(r.paket.map((x) => x.k)), rest = r.einzeln.filter((x) => !im.has(x.k)).slice(0, 14);
@@ -544,7 +526,6 @@
       return l;
     }
     _render() {
-      LANG = this._lang || LANG;
       if (!this._kopf || !this._drinks) return;
       const basis = this._gefiltert();
       const alle = basis.map((d) => this._fehlend(d).length);
@@ -576,7 +557,6 @@
       this._rasterRender();
     }
     _rasterRender() {
-      LANG = this._lang || LANG;
       const l = this._liste();
       if (this._fehler) { this._raster.innerHTML = `<div class="hinweis">${esc(this._fehler)}</div>`; return; }
       if (this._hass && !this._hass.states[this._cfg.bottles] && this._tab !== 'alle') {
@@ -613,7 +593,6 @@
       return this._ov.querySelector('.dialog');
     }
     _detail(id, ueb) {
-      LANG = this._lang || LANG;
       const d = (this._drinks || []).find((x) => x.id === id);
       if (!d) return;
       this._ovArt = 'detail'; this._ovId = id; this._ueb = !!ueb;
@@ -629,7 +608,7 @@
       }).join('');
       const text = (LANG === 'en' ? d.en || d.de : d.de || d.en) || '';
       const dlg = this._dialog(esc(d.n), `<div class="dinhalt">
-        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc((LANG === 'en' ? EN_TEXT.glaeser : GLAS)[norm(d.glas)] || d.glas) : ''}${d.vol ? `<br>${L('Etwa {0} % Vol.', d.vol)} · ${L(STAERKE(d.vol))}` : ''}${d.ges.size ? '<br>' + esc(GESCHMACK.filter(([k]) => d.ges.has(k) && k !== 'leicht' && k !== 'stark').map(([, t]) => L(t)).join(', ')) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
+        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc(GLAS[norm(d.glas)] || d.glas) : ''}${d.vol ? `<br>${L('Etwa {0} % Vol.', d.vol)} · ${L(STAERKE(d.vol))}` : ''}${d.ges.size ? '<br>' + esc(GESCHMACK.filter(([k]) => d.ges.has(k) && k !== 'leicht' && k !== 'stark').map(([, t]) => L(t)).join(', ')) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
           ${STERNE(w.note)}
           <div class="portion"><div class="pl"><span>${L('Menge')}</span><b id="pz">${pTxt(this._portionen)}</b></div>
             <input type="range" id="pr" min="1" max="4" step="1" value="${this._portionen}" style="--f:${(this._portionen - 1) / 3 * 100}%" aria-label="${L('Anzahl Cocktails')}">
@@ -659,11 +638,10 @@
       q = norm(q);
       if (!q) return frei.filter((z) => !this._hab(z.n)).slice(0, 60);
       const rang = (n) => { n = norm(n); if (n.startsWith(q)) return 0; if (n.split(/[\s\-\/]+/).some((w) => w.startsWith(q))) return 1; return n.includes(q) ? 2 : 9; };
-      return frei.map((z) => { const e = kanon(z.n); return { z, r: e.frei ? rang(z.n) : Math.min(rang(e.de), rang(e.en)) }; }).filter((x) => x.r < 9)
+      return frei.map((z) => { const e = kanon(z.n); return { z, r: e.frei ? rang(z.n) : Math.min(rang(e.t), rang(e.en)) }; }).filter((x) => x.r < 9)
         .sort((a, b) => a.r - b.r || b.z.c - a.z.c || a.z.n.localeCompare(b.z.n)).slice(0, 48).map((x) => x.z);
     }
     _invVorschlaege(dlg) {
-      LANG = this._lang || LANG;
       const q = (this._invQ || '').trim();
       const l = this._invTreffer(q);
       const exakt = q && (this._zutaten || []).concat((this._bestand || []).map((n) => ({ n: kanon(n).t }))).some((z) => norm(z.n) === norm(kanon(q).t));
@@ -675,7 +653,6 @@
       box.querySelectorAll('[data-neu]').forEach((b) => b.onclick = () => { this._invQ = ''; this._invFokus = false; this._hinzu(b.dataset.neu); });
     }
     _inventar() {
-      LANG = this._lang || LANG;
       this._ovArt = 'inv';
       const inv = this._bestand || [];
       const fokus = this._invFokus;
@@ -707,7 +684,6 @@
       dlg.querySelectorAll('[data-weg]').forEach((b) => b.onclick = () => this._weg(b.dataset.weg));
     }
     async _hinzu(name) {
-      LANG = this._lang || LANG;
       name = kanon(name).t;
       if ((this._bestand || []).some((n) => kanon(n).t === name)) return;
       this._bestand = (this._bestand || []).concat([name]);
@@ -715,14 +691,12 @@
       try { await this._hass.callService('todo', 'add_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast(L('Fehler beim Speichern')); }
     }
     async _weg(name) {
-      LANG = this._lang || LANG;
       this._bestand = (this._bestand || []).filter((n) => n !== name);
       this._render(); if (this._ovArt === 'inv') this._inventar();
       try { await this._hass.callService('todo', 'remove_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast(L('Fehler beim Entfernen')); }
     }
     // Flasche leer: aus dem Bestand nehmen und auf die Einkaufsliste setzen, mit Rückgängig
     async _leer(name) {
-      LANG = this._lang || LANG;
       const e = kanon(name), b = this._bestand || [], n = b.find((x) => x === name) || b.find((x) => kanon(x).k === e.k) || b.find((x) => deckt(kanon(x).k, e.k)); if (!n) return;
       const t = kanon(n).t; await this._weg(n); if (this._ovArt === 'detail') this._detail(this._ovId, this._ueb);
       const neu = await this._einkaufen([t], true);
@@ -736,7 +710,6 @@
       });
     }
     async _einkaufen(namen, still) {
-      LANG = this._lang || LANG;
       let vorhanden = [];
       try {
         const r = await this._hass.callWS({ type: 'todo/item/list', entity_id: this._cfg.shopping_list });
