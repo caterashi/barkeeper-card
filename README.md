@@ -10,6 +10,10 @@ A Home Assistant dashboard card for your home bar. Enter the bottles you own and
 
 - 670 built-in drinks with photo, ingredients, measures and instructions, 59 of them without alcohol
 - Tabs: *Can mix*, *1 missing*, *All*, favorites
+- Filter by taste: sour, sweet, bitter, creamy, fruity, sparkling, hot, light, strong
+- Shows roughly how strong each drink is, estimated from the measures
+- Suggests substitutes from the bottles you own, for example triple sec for Cointreau or cachaça for white rum
+- Bottle empty? One tap takes it out of the bar and puts it on the shopping list
 - Filter by spirit, search by name or ingredient, random pick
 - *What to buy?* works out which purchases unlock the most new cocktails
 - Missing ingredients go to your shopping list with one tap
@@ -61,6 +65,10 @@ shopping_list: todo.shopping_list
 | `title` | `Bar` | Heading |
 | `transparent` | `false` | No background of its own, for dashboards with a dark wallpaper |
 | `height` | full view | CSS height, e.g. `700px` |
+
+## For other cards and scripts
+
+The card fires a `barkeeper-card` event on `window` with `detail.card` and `detail.action` (`ready`, `open`, `close`, `cart`). Call `preventDefault()` on `cart` to open your own shopping list view. `window.barkeeperCard` offers `kanon(name)` to recognise an ingredient and `gekauft(hass, name, list)` to add something you bought to the bottles.
 
 ## Your own recipes
 

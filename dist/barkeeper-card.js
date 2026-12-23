@@ -1,9 +1,9 @@
 // barkeeper-card: eigene Flaschen, passende Cocktails, Rezepte und Einkaufsliste für Home Assistant
 // Quelle: https://github.com/caterashi/barkeeper-card – Lizenz: MIT
 (() => {
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   // Sprache der Oberfläche: Deutsch steht im Code, Englisch in src/en.json. L('Text {0}', wert) übersetzt.
-  const EN_TEXT = {"ui":{"Shot":"Shot","Longdrink":"Long drink","Bowle & Party":"Punch & party","Kaffee & Tee":"Coffee & tea","Hausgemachter Likör":"Homemade liqueur","Bier":"Beer","Softdrink":"Soft drink","Kakao":"Cocoa","Sonstiges":"Other","Alle Spirituosen":"All spirits","Wodka":"Vodka","Likör":"Liqueur","Wein & Sekt":"Wine & sparkling","Bier & Cider":"Beer & cider","Alkoholfrei":"Alcohol-free","Mit Alkohol":"With alcohol","Bewertung":"Rating","{0} Stern":"{0} star","{0} Sterne":"{0} stars","Favoriten":"Favorites","Favorit":"Favorite","Suchen …":"Search …","Überrasch mich":"Surprise me","Kann ich mixen":"Can mix","Fehlt 1":"1 missing","Alle":"All","Was kaufen?":"What to buy?","Meine Flaschen":"My bottles","Einkaufsliste":"Shopping list","Rezepte konnten nicht geladen werden: ":"Could not load recipes: ","Eigene Rezepte konnten nicht geladen werden":"Could not load your own recipes","Jetzt kannst du <b>{0}</b> Cocktails mixen. Mit diesen {1} Sachen wären es <b>{2}</b>.":"You can mix <b>{0}</b> cocktails now. With these {1} items it would be <b>{2}</b>.","Alle {0} auf die Einkaufsliste":"Add all {0} to the shopping list","Lohnt sich auch":"Also worth buying","Du hast schon alles, was die Rezepte brauchen.":"You already have everything the recipes need.","Hier gibt es gerade nichts zum Überraschen":"Nothing to surprise you with here","Fehler beim Speichern":"Could not save","Fehler beim Entfernen":"Could not remove","Fehler: Einkaufsliste":"Error: shopping list","Die Liste <b>{0}</b> gibt es noch nicht.<br>Lege sie in Home Assistant unter <b>To-do-Listen</b> an oder wähle in den Einstellungen der Karte eine andere.":"The list <b>{0}</b> does not exist yet.<br>Create it in Home Assistant under <b>To-do lists</b> or pick another one in the card settings.","Noch keine Flaschen eingetragen.<br>Tippe auf <b>Meine Flaschen</b> und füge hinzu, was du zu Hause hast.":"No bottles yet.<br>Tap <b>My bottles</b> and add what you have at home.","Mit deinen Flaschen geht noch kein Cocktail ganz auf.<br>Schau unter <b>Fehlt 1</b>, was dir am wenigsten fehlt.":"Your bottles do not complete a cocktail yet.<br>Look under <b>1 missing</b> to see what comes closest.","Noch keine Favoriten.<br>Öffne einen Cocktail und tippe auf das Herz oder die Sterne.":"No favorites yet.<br>Open a cocktail and tap the heart or the stars.","Nichts gefunden.":"Nothing found.","Alles da":"Have it all","Ohne Deko: ":"Without garnish: ","Fehlt: ":"Missing: ","Deko, geht auch ohne":"garnish, optional","Hab ich":"Have it","Glas: ":"Glass: ","Menge":"Servings","Anzahl Cocktails":"Number of cocktails","Zutaten":"Ingredients","Zubereitung":"Instructions","Nochmal":"Again","Alle {0} fehlenden auf die Einkaufsliste":"Add all {0} missing to the shopping list","Treffer für „{0}“ ({1})":"Matches for \"{0}\" ({1})","Häufige Zutaten – tippen zum Hinzufügen":"Common ingredients – tap to add","Alles Wichtige ist schon da.":"You have all the essentials.","„{0}“ hinzufügen":"Add \"{0}\"","Flasche oder Zutat suchen (z. B. Wodka, Limette) …":"Search bottle or ingredient (e.g. vodka, lime) …","Hinzufügen":"Add","Zu Hause ({0})":"At home ({0})","Noch nichts eingetragen.":"Nothing added yet.","Eis, Wasser, Zucker, Salz und Sodawasser gelten immer als vorhanden. „Limette“ zählt auch für Saft und Schale, „Rum“ auch für weißen und braunen Rum.":"Ice, water, sugar, salt and soda water always count as available. \"Lime\" also covers juice and peel, \"Rum\" also covers white and dark rum.","{0} auf die Einkaufsliste gesetzt":"{0} added to the shopping list","{0} Zutaten auf die Einkaufsliste gesetzt":"{0} ingredients added to the shopping list","Steht schon auf der Einkaufsliste":"Already on the shopping list","Titel":"Title","Sprache":"Language","Automatisch":"Automatic","Liste für deine Flaschen":"List for your bottles","Liste für Favoriten (leer: nur in diesem Browser)":"List for favorites (empty: this browser only)","Eigene Rezepte (Adresse einer JSON-Datei)":"Your own recipes (address of a JSON file)","Mitgelieferte Rezepte zeigen":"Show built-in recipes","Fotos laden (von images.unsplash.com)":"Load photos (from images.unsplash.com)","Ohne eigenen Hintergrund":"No background of its own","Höhe (z. B. 700px)":"Height (e.g. 700px)"},"zutaten":{"Wodka":"Vodka","Lime Juice Cordial (gesüßt)":"Lime cordial (sweetened)","Weißer Rum":"White rum","Gereifter Rum (Añejo)":"Aged rum (añejo)","Dunkler Rum (Blackstrap)":"Blackstrap rum","Overproof-Rum (75 %)":"Overproof rum (75%)","Bacardi Limón":"Bacardi Limón","Malibu (Kokosrum)":"Malibu (coconut rum)","Cachaça":"Cachaça","Orange Curaçao":"Orange curaçao","Blue Curaçao":"Blue curaçao","Kahlúa":"Kahlúa","Baileys":"Baileys","Angostura Bitter":"Angostura bitters","Peychaud's Bitter":"Peychaud's bitters","Islay Single Malt":"Islay single malt","Jim Beam (Bourbon)":"Jim Beam (bourbon)","Wild Turkey (Bourbon)":"Wild Turkey (bourbon)","Jack Daniel's":"Jack Daniel's","Crown Royal (Kanada)":"Crown Royal (Canada)","Brombeerlikör (Crème de Mûre)":"Blackberry liqueur (crème de mûre)","Kirschlikör (Heering)":"Cherry liqueur (Heering)","Cola":"Cola","Zitronenlimonade (Sprite, 7Up)":"Lemon-lime soda (Sprite, 7Up)","Grapefruitlimonade":"Grapefruit soda","Mountain Dew":"Mountain Dew","Dr Pepper":"Dr Pepper","Zitronen-Mischgetränk mit Alkohol":"Citrus alcopop","Mandelaroma":"Almond extract","Roséwein":"Rosé wine","Portwein":"Port wine","Portwein (Ruby)":"Ruby port","Sweet-and-Sour-Mix":"Sweet and sour mix","Piña-Colada-Mix":"Piña colada mix","Anislikör":"Anise liqueur","Pastis (Ricard)":"Pastis (Ricard)","Joghurt":"Yogurt","Crème de Cacao":"Crème de cacao","Dunkle Crème de Cacao":"Dark crème de cacao","Schokoladenlikör (Godiva)":"Chocolate liqueur (Godiva)","Bier (Lager)":"Lager","Bier (Corona)":"Corona beer","Guinness":"Guinness stout","Himbeerlikör (Chambord)":"Raspberry liqueur (Chambord)","Bénédictine":"Bénédictine","Crème de Cassis":"Crème de cassis","Goldschläger (Zimtlikör)":"Goldschläger (cinnamon)","Zimtlikör":"Cinnamon schnapps","Melonenlikör (Midori)":"Melon liqueur (Midori)","Holunderlikör (St-Germain)":"Elderflower liqueur (St-Germain)","Haselnusslikör (Frangelico)":"Hazelnut liqueur (Frangelico)","Zitronenwodka":"Lemon vodka","Johannisbeerwodka":"Blackcurrant vodka","Pfefferwodka":"Pepper vodka","Tabasco":"Tabasco","Hochprozentiger Alkohol (95 %)":"Grain alcohol (95%)","Kondensmilch (gezuckert)":"Condensed milk (sweetened)","Kool-Aid (Getränkepulver)":"Kool-Aid (drink powder)","Maracujalikör (Passoã)":"Passion fruit liqueur (Passoã)","Mandelsirup (Orgeat)":"Almond syrup (orgeat)","Pfefferminzlikör (weiß)":"White crème de menthe","Pfefferminzlikör (grün)":"Green crème de menthe","Pfefferminzlikör (Rumple Minze)":"Peppermint schnapps (Rumple Minze)","Vanilleeis":"Vanilla ice cream","Sorbet":"Sherbet","Rosensirup":"Rose syrup","Zuckercouleur":"Caramel coloring","Götterspeisepulver":"Jello powder","Kreuzkümmel":"Cumin","Oreo-Kekse":"Oreo cookies","Eierlikör":"Advocaat (egg liqueur)","Fernet-Branca":"Fernet-Branca","Sekt":"Sparkling wine","Williams":"Pear brandy (Williams)","Marillenschnaps":"Apricot schnapps","Slivovitz":"Slivovitz","Marillenlikör":"Apricot brandy","Schweppes Russchian":"Schweppes Russchian","Absinth":"Absinthe","Root Beer (Sarsaparilla)":"Sarsaparilla","Maraschino":"Maraschino liqueur","Scharfe Sauce":"Hot sauce","Kaffeesahne":"Half-and-half","Schlagsahne":"Heavy cream","Sahne":"Light cream","Johannisbeersirup":"Blackcurrant cordial","Apfelbrand (Applejack)":"Applejack","Pfirsichlikör":"Peach liqueur","Brombeerlikör":"Blackberry liqueur","Kirschlikör":"Cherry liqueur","Karamelllikör":"Butterscotch schnapps","Grand Marnier":"Grand Marnier","Lillet Blanc":"Lillet Blanc","Dubonnet Rouge":"Dubonnet Rouge","Tia Maria":"Tia Maria","Irish Cream":"Irish cream","Johnnie Walker":"Johnnie Walker","Southern Comfort":"Southern Comfort","Yukon Jack":"Yukon Jack","Pisang Ambon":"Pisang Ambon","Berliner Luft":"Berliner Luft","Amaro Montenegro":"Amaro Montenegro","Amaro Nonino":"Amaro Nonino","Worcestersauce":"Worcestershire sauce","Triple Sec":"Triple sec","Irish Whiskey":"Irish whiskey","Weinbrand":"Brandy","Kirschen":"Cherries","Pimm's No. 1":"Pimm's No. 1","Enzianlikör (Suze)":"Gentian liqueur (Suze)","Licor 43":"Licor 43","Basilikum":"Basil"},"mengen":{"Saft von":"juice of","zum Auffüllen":"to top up","zum Garnieren":"for garnish","für den Rand":"for the rim","als oberste Schicht":"as the top layer","nach Geschmack":"to taste","bei Bedarf":"if needed","Glas voll":"glassful","Glas stark schwarz":"glass, strong and black","Glas kalt":"glass, cold","kleine Flasche":"small bottle","große Flasche":"large bottle","langer Streifen":"long strip","türkischer Apfeltee":"Turkish apple tea","sehr süß":"very sweet","mit Frucht":"with fruit","groß Zweig":"large sprig","ganz grün":"whole, green","fein gehackt dunkel":"dark, finely chopped","gehackt zartbitter":"dark, chopped","gemahlen geröstet":"ground, roasted","Spritzer Saft":"dash of juice","TL":"tsp","EL":"tbsp","Spritzer":"dash","Teile":"parts","Teil":"part","Scheibe":"slice","Streifen":"strip","Würfel":"cube","Spalten":"wedges","Spalte":"wedge","Schuss":"splash","Tropfen":"drops","Tasse":"cup","Flaschen":"bottles","Flasche":"bottle","Stück":"piece","Zweige":"sprigs","Zweig":"sprig","Prisen":"pinches","Prise":"pinch","Glas":"glass","Blätter":"leaves","Stange":"stick","Dosen":"cans","Dose":"can","Packungen":"packets","Packung":"packet","Handvoll":"handful","Kugeln":"scoops","heiß":"hot","weiß":"white","kalt":"cold","ganz":"whole","zerstoßen":"crushed","gefroren":"frozen","rot":"red","löslich":"instant","gemahlen":"ground","fettarm":"low-fat","kochend":"boiling","Jamaika":"Jamaican","Traube":"grape","gehackt":"chopped","dunkel":"dark","grün":"green","Muskateller":"muscatel","fein":"fine","frisch":"fresh","schwarz":"black","gekühlt":"chilled","gesüßt":"sweetened","ungesüßt":"unsweetened","klein":"small","stark":"strong","natur":"plain","getrocknet":"dried","eiskalt":"ice cold","doppelt":"double","darüber":"on top","gerieben":"grated","geröstet":"roasted","Scheiben":"slices","Kugel":"scoop","Zitrone":"lemon","Saft":"juice","Weizen":"wheat beer","Früchtetee":"fruit tea"},"glaeser":{"beer glass":"Beer glass","beer mug":"Beer mug","beer pilsner":"Pilsner glass","white wine glass":"White wine glass","wine glass":"Wine glass","shot glass":"Shot glass","collins glass":"Collins glass","highball glass":"Highball glass","cocktail glass":"Cocktail glass","old-fashioned glass":"Old fashioned glass","whiskey glass":"Whiskey glass","martini glass":"Martini glass","margarita glass":"Margarita glass","margarita/coupette glass":"Margarita glass","champagne flute":"Champagne flute","whiskey sour glass":"Sour glass","punch bowl":"Punch bowl","coupe glass":"Coupe glass","coffee mug":"Coffee mug","pint glass":"Pint glass","hurricane glass":"Hurricane glass","pitcher":"Pitcher","irish coffee cup":"Irish coffee glass","mason jar":"Mason jar","jar":"Jar","balloon glass":"Balloon glass","cordial glass":"Cordial glass","brandy snifter":"Brandy snifter","copper mug":"Copper mug","nick and nora glass":"Nick & Nora glass","pousse cafe glass":"Pousse-café glass"}};
+  const EN_TEXT = {"ui":{"Shot":"Shot","Longdrink":"Long drink","Bowle & Party":"Punch & party","Kaffee & Tee":"Coffee & tea","Hausgemachter Likör":"Homemade liqueur","Bier":"Beer","Softdrink":"Soft drink","Kakao":"Cocoa","Sonstiges":"Other","Alle Spirituosen":"All spirits","Wodka":"Vodka","Likör":"Liqueur","Wein & Sekt":"Wine & sparkling","Bier & Cider":"Beer & cider","Alkoholfrei":"Alcohol-free","Mit Alkohol":"With alcohol","Bewertung":"Rating","{0} Stern":"{0} star","{0} Sterne":"{0} stars","Favoriten":"Favorites","Favorit":"Favorite","Suchen …":"Search …","Überrasch mich":"Surprise me","Kann ich mixen":"Can mix","Fehlt 1":"1 missing","Alle":"All","Was kaufen?":"What to buy?","Meine Flaschen":"My bottles","Einkaufsliste":"Shopping list","Rezepte konnten nicht geladen werden: ":"Could not load recipes: ","Eigene Rezepte konnten nicht geladen werden":"Could not load your own recipes","Jetzt kannst du <b>{0}</b> Cocktails mixen. Mit diesen {1} Sachen wären es <b>{2}</b>.":"You can mix <b>{0}</b> cocktails now. With these {1} items it would be <b>{2}</b>.","Alle {0} auf die Einkaufsliste":"Add all {0} to the shopping list","Lohnt sich auch":"Also worth buying","Du hast schon alles, was die Rezepte brauchen.":"You already have everything the recipes need.","Hier gibt es gerade nichts zum Überraschen":"Nothing to surprise you with here","Fehler beim Speichern":"Could not save","Fehler beim Entfernen":"Could not remove","Fehler: Einkaufsliste":"Error: shopping list","Die Liste <b>{0}</b> gibt es noch nicht.<br>Lege sie in Home Assistant unter <b>To-do-Listen</b> an oder wähle in den Einstellungen der Karte eine andere.":"The list <b>{0}</b> does not exist yet.<br>Create it in Home Assistant under <b>To-do lists</b> or pick another one in the card settings.","Noch keine Flaschen eingetragen.<br>Tippe auf <b>Meine Flaschen</b> und füge hinzu, was du zu Hause hast.":"No bottles yet.<br>Tap <b>My bottles</b> and add what you have at home.","Mit deinen Flaschen geht noch kein Cocktail ganz auf.<br>Schau unter <b>Fehlt 1</b>, was dir am wenigsten fehlt.":"Your bottles do not complete a cocktail yet.<br>Look under <b>1 missing</b> to see what comes closest.","Noch keine Favoriten.<br>Öffne einen Cocktail und tippe auf das Herz oder die Sterne.":"No favorites yet.<br>Open a cocktail and tap the heart or the stars.","Nichts gefunden.":"Nothing found.","Alles da":"Have it all","Ohne Deko: ":"Without garnish: ","Fehlt: ":"Missing: ","Deko, geht auch ohne":"garnish, optional","Hab ich":"Have it","Glas: ":"Glass: ","Menge":"Servings","Anzahl Cocktails":"Number of cocktails","Zutaten":"Ingredients","Zubereitung":"Instructions","Nochmal":"Again","Alle {0} fehlenden auf die Einkaufsliste":"Add all {0} missing to the shopping list","Treffer für „{0}“ ({1})":"Matches for \"{0}\" ({1})","Häufige Zutaten – tippen zum Hinzufügen":"Common ingredients – tap to add","Alles Wichtige ist schon da.":"You have all the essentials.","„{0}“ hinzufügen":"Add \"{0}\"","Flasche oder Zutat suchen (z. B. Wodka, Limette) …":"Search bottle or ingredient (e.g. vodka, lime) …","Hinzufügen":"Add","Zu Hause ({0})":"At home ({0})","Noch nichts eingetragen.":"Nothing added yet.","Eis, Wasser, Zucker, Salz und Sodawasser gelten immer als vorhanden. „Limette“ zählt auch für Saft und Schale, „Rum“ auch für weißen und braunen Rum.":"Ice, water, sugar, salt and soda water always count as available. \"Lime\" also covers juice and peel, \"Rum\" also covers white and dark rum.","{0} auf die Einkaufsliste gesetzt":"{0} added to the shopping list","{0} Zutaten auf die Einkaufsliste gesetzt":"{0} ingredients added to the shopping list","Steht schon auf der Einkaufsliste":"Already on the shopping list","Titel":"Title","Sprache":"Language","Automatisch":"Automatic","Liste für deine Flaschen":"List for your bottles","Liste für Favoriten (leer: nur in diesem Browser)":"List for favorites (empty: this browser only)","Eigene Rezepte (Adresse einer JSON-Datei)":"Your own recipes (address of a JSON file)","Mitgelieferte Rezepte zeigen":"Show built-in recipes","Fotos laden (von images.unsplash.com)":"Load photos (from images.unsplash.com)","Ohne eigenen Hintergrund":"No background of its own","Höhe (z. B. 700px)":"Height (e.g. 700px)","Geschmack":"Taste","Sauer":"Sour","Süß":"Sweet","Bitter":"Bitter","Cremig":"Creamy","Fruchtig":"Fruity","Prickelnd":"Sparkling","Heiß":"Hot","Leicht":"Light","Stark":"Strong","leicht":"light","mittel":"medium","stark":"strong","Zurücksetzen":"Reset","Etwa {0} % Vol.":"About {0}% ABV","Geht mit: ":"Works with: ","Geht auch mit: {0}":"Also works with: {0}","Leer":"Empty","leer, nachkaufen":"empty, buy again","nur entfernen":"just remove","{0} ist leer und steht auf der Einkaufsliste":"{0} is empty and on the shopping list","Rückgängig":"Undo","ohne die blaue Farbe":"without the blue color","der Drink wird blau":"the drink turns blue","etwas milder":"a little milder","etwas herber":"a little tarter","mit etwas Zucker":"with a little sugar","mit Zucker":"with sugar","kräftiger im Geschmack":"stronger taste","etwas süßer":"a little sweeter","viel milder":"much milder","etwas grasiger":"a little grassier","milder":"milder","leichter":"lighter","mit einer Prise Zimt":"with a pinch of cinnamon","weniger stark":"less strong","mit etwas Zitrone":"with a little lemon","mit etwas Kokoscreme":"with a little cream of coconut","rauchiger":"smokier","ohne den Rauch":"without the smoke","weniger rauchig":"less smoky","anderer Charakter":"different character","mit etwas Pfirsichlikör":"with a little peach liqueur","mit etwas Honig":"with a little honey","milder und süßer":"milder and sweeter","viel bitterer, nimm die Hälfte":"much more bitter, use half","würziger":"spicier","bitterer":"more bitter","nussiger":"nuttier","süßer":"sweeter","trockener":"drier","mit etwas Gin":"with a little gin","ohne Alkohol, süßer":"without alcohol, sweeter","mit Alkohol":"with alcohol","stark und mit Zucker":"strong and with sugar","ohne Alkohol, nimm die Hälfte":"without alcohol, use half","mit etwas Whiskey und Zucker":"with a little whiskey and sugar","ohne Alkohol":"without alcohol","färbt rot":"colors it red","stärker":"stronger","mit etwas Limette":"with a little lime","mit etwas Grapefruitsaft":"with a little grapefruit juice","schärfer":"spicier","weniger süß":"less sweet","weniger cremig":"less creamy","schmeckt nach Kokos":"tastes of coconut","mit Wasser verdünnt":"diluted with water","gekühlt":"chilled","mit heißer Milch":"with hot milk","ohne das Aroma":"without the flavor","Hier passt nichts zu dieser Auswahl.<br>Nimm einen Filter weg oder schau unter <b>Alle</b>.":"Nothing here matches this selection.<br>Remove a filter or look under <b>All</b>."},"zutaten":{"Wodka":"Vodka","Lime Juice Cordial (gesüßt)":"Lime cordial (sweetened)","Weißer Rum":"White rum","Gereifter Rum (Añejo)":"Aged rum (añejo)","Dunkler Rum (Blackstrap)":"Blackstrap rum","Overproof-Rum (75 %)":"Overproof rum (75%)","Bacardi Limón":"Bacardi Limón","Malibu (Kokosrum)":"Malibu (coconut rum)","Cachaça":"Cachaça","Orange Curaçao":"Orange curaçao","Blue Curaçao":"Blue curaçao","Kahlúa":"Kahlúa","Baileys":"Baileys","Angostura Bitter":"Angostura bitters","Peychaud's Bitter":"Peychaud's bitters","Islay Single Malt":"Islay single malt","Jim Beam (Bourbon)":"Jim Beam (bourbon)","Wild Turkey (Bourbon)":"Wild Turkey (bourbon)","Jack Daniel's":"Jack Daniel's","Crown Royal (Kanada)":"Crown Royal (Canada)","Brombeerlikör (Crème de Mûre)":"Blackberry liqueur (crème de mûre)","Kirschlikör (Heering)":"Cherry liqueur (Heering)","Cola":"Cola","Zitronenlimonade (Sprite, 7Up)":"Lemon-lime soda (Sprite, 7Up)","Grapefruitlimonade":"Grapefruit soda","Mountain Dew":"Mountain Dew","Dr Pepper":"Dr Pepper","Zitronen-Mischgetränk mit Alkohol":"Citrus alcopop","Mandelaroma":"Almond extract","Roséwein":"Rosé wine","Portwein":"Port wine","Portwein (Ruby)":"Ruby port","Sweet-and-Sour-Mix":"Sweet and sour mix","Piña-Colada-Mix":"Piña colada mix","Anislikör":"Anise liqueur","Pastis (Ricard)":"Pastis (Ricard)","Joghurt":"Yogurt","Crème de Cacao":"Crème de cacao","Dunkle Crème de Cacao":"Dark crème de cacao","Schokoladenlikör (Godiva)":"Chocolate liqueur (Godiva)","Bier (Lager)":"Lager","Bier (Corona)":"Corona beer","Guinness":"Guinness stout","Himbeerlikör (Chambord)":"Raspberry liqueur (Chambord)","Bénédictine":"Bénédictine","Crème de Cassis":"Crème de cassis","Goldschläger (Zimtlikör)":"Goldschläger (cinnamon)","Zimtlikör":"Cinnamon schnapps","Melonenlikör (Midori)":"Melon liqueur (Midori)","Holunderlikör (St-Germain)":"Elderflower liqueur (St-Germain)","Haselnusslikör (Frangelico)":"Hazelnut liqueur (Frangelico)","Zitronenwodka":"Lemon vodka","Johannisbeerwodka":"Blackcurrant vodka","Pfefferwodka":"Pepper vodka","Tabasco":"Tabasco","Hochprozentiger Alkohol (95 %)":"Grain alcohol (95%)","Kondensmilch (gezuckert)":"Condensed milk (sweetened)","Kool-Aid (Getränkepulver)":"Kool-Aid (drink powder)","Maracujalikör (Passoã)":"Passion fruit liqueur (Passoã)","Mandelsirup (Orgeat)":"Almond syrup (orgeat)","Pfefferminzlikör (weiß)":"White crème de menthe","Pfefferminzlikör (grün)":"Green crème de menthe","Pfefferminzlikör (Rumple Minze)":"Peppermint schnapps (Rumple Minze)","Vanilleeis":"Vanilla ice cream","Sorbet":"Sherbet","Rosensirup":"Rose syrup","Zuckercouleur":"Caramel coloring","Götterspeisepulver":"Jello powder","Kreuzkümmel":"Cumin","Oreo-Kekse":"Oreo cookies","Eierlikör":"Advocaat (egg liqueur)","Fernet-Branca":"Fernet-Branca","Sekt":"Sparkling wine","Williams":"Pear brandy (Williams)","Marillenschnaps":"Apricot schnapps","Slivovitz":"Slivovitz","Marillenlikör":"Apricot brandy","Schweppes Russchian":"Schweppes Russchian","Absinth":"Absinthe","Root Beer (Sarsaparilla)":"Sarsaparilla","Maraschino":"Maraschino liqueur","Scharfe Sauce":"Hot sauce","Kaffeesahne":"Half-and-half","Schlagsahne":"Heavy cream","Sahne":"Light cream","Johannisbeersirup":"Blackcurrant cordial","Apfelbrand (Applejack)":"Applejack","Pfirsichlikör":"Peach liqueur","Brombeerlikör":"Blackberry liqueur","Kirschlikör":"Cherry liqueur","Karamelllikör":"Butterscotch schnapps","Grand Marnier":"Grand Marnier","Lillet Blanc":"Lillet Blanc","Dubonnet Rouge":"Dubonnet Rouge","Tia Maria":"Tia Maria","Irish Cream":"Irish cream","Johnnie Walker":"Johnnie Walker","Southern Comfort":"Southern Comfort","Yukon Jack":"Yukon Jack","Pisang Ambon":"Pisang Ambon","Berliner Luft":"Berliner Luft","Amaro Montenegro":"Amaro Montenegro","Amaro Nonino":"Amaro Nonino","Worcestersauce":"Worcestershire sauce","Triple Sec":"Triple sec","Irish Whiskey":"Irish whiskey","Weinbrand":"Brandy","Kirschen":"Cherries","Pimm's No. 1":"Pimm's No. 1","Enzianlikör (Suze)":"Gentian liqueur (Suze)","Licor 43":"Licor 43","Basilikum":"Basil"},"mengen":{"Saft von":"juice of","zum Auffüllen":"to top up","zum Garnieren":"for garnish","für den Rand":"for the rim","als oberste Schicht":"as the top layer","nach Geschmack":"to taste","bei Bedarf":"if needed","Glas voll":"glassful","Glas stark schwarz":"glass, strong and black","Glas kalt":"glass, cold","kleine Flasche":"small bottle","große Flasche":"large bottle","langer Streifen":"long strip","türkischer Apfeltee":"Turkish apple tea","sehr süß":"very sweet","mit Frucht":"with fruit","groß Zweig":"large sprig","ganz grün":"whole, green","fein gehackt dunkel":"dark, finely chopped","gehackt zartbitter":"dark, chopped","gemahlen geröstet":"ground, roasted","Spritzer Saft":"dash of juice","TL":"tsp","EL":"tbsp","Spritzer":"dash","Teile":"parts","Teil":"part","Scheibe":"slice","Streifen":"strip","Würfel":"cube","Spalten":"wedges","Spalte":"wedge","Schuss":"splash","Tropfen":"drops","Tasse":"cup","Flaschen":"bottles","Flasche":"bottle","Stück":"piece","Zweige":"sprigs","Zweig":"sprig","Prisen":"pinches","Prise":"pinch","Glas":"glass","Blätter":"leaves","Stange":"stick","Dosen":"cans","Dose":"can","Packungen":"packets","Packung":"packet","Handvoll":"handful","Kugeln":"scoops","heiß":"hot","weiß":"white","kalt":"cold","ganz":"whole","zerstoßen":"crushed","gefroren":"frozen","rot":"red","löslich":"instant","gemahlen":"ground","fettarm":"low-fat","kochend":"boiling","Jamaika":"Jamaican","Traube":"grape","gehackt":"chopped","dunkel":"dark","grün":"green","Muskateller":"muscatel","fein":"fine","frisch":"fresh","schwarz":"black","gekühlt":"chilled","gesüßt":"sweetened","ungesüßt":"unsweetened","klein":"small","stark":"strong","natur":"plain","getrocknet":"dried","eiskalt":"ice cold","doppelt":"double","darüber":"on top","gerieben":"grated","geröstet":"roasted","Scheiben":"slices","Kugel":"scoop","Zitrone":"lemon","Saft":"juice","Weizen":"wheat beer","Früchtetee":"fruit tea"},"glaeser":{"beer glass":"Beer glass","beer mug":"Beer mug","beer pilsner":"Pilsner glass","white wine glass":"White wine glass","wine glass":"Wine glass","shot glass":"Shot glass","collins glass":"Collins glass","highball glass":"Highball glass","cocktail glass":"Cocktail glass","old-fashioned glass":"Old fashioned glass","whiskey glass":"Whiskey glass","martini glass":"Martini glass","margarita glass":"Margarita glass","margarita/coupette glass":"Margarita glass","champagne flute":"Champagne flute","whiskey sour glass":"Sour glass","punch bowl":"Punch bowl","coupe glass":"Coupe glass","coffee mug":"Coffee mug","pint glass":"Pint glass","hurricane glass":"Hurricane glass","pitcher":"Pitcher","irish coffee cup":"Irish coffee glass","mason jar":"Mason jar","jar":"Jar","balloon glass":"Balloon glass","cordial glass":"Cordial glass","brandy snifter":"Brandy snifter","copper mug":"Copper mug","nick and nora glass":"Nick & Nora glass","pousse cafe glass":"Pousse-café glass"}};
   let LANG = 'de';
   const L = (s, ...w) => { const t = LANG === 'en' && EN_TEXT.ui[s] !== undefined ? EN_TEXT.ui[s] : s; return w.length ? t.replace(/\{(\d)\}/g, (_, i) => w[i]) : t; };
   const seitenSprache = () => (String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en');
@@ -188,6 +188,10 @@
   .filter { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; padding:8px 2px; margin:-8px 0; flex:none; -webkit-overflow-scrolling: touch; scrollbar-width:none; }
   .filter::-webkit-scrollbar { display:none; }
   .fchip { flex:none; border:1px solid transparent; background:rgba(255,255,255,0.11); color:#fff; border-radius:999px; padding:7px 14px; font:inherit; font-size:13.5px; cursor:pointer; white-space:nowrap; }
+  .gtitel { flex:none; align-self:center; font-size:12.5px; opacity:.6; margin:0 2px 0 6px; } .fchip.klein2 { padding:5px 12px; font-size:13px; background:rgba(255,255,255,0.07); } .fchip:disabled { opacity:.35; }
+  .fchip.klein2.an { background:rgba(100,210,255,0.22); border-color:rgba(100,210,255,0.7); }
+  .ers { display:block; margin-top:3px; font-size:12.5px; color:#7ff0a0; } .paar { display:inline-flex; gap:6px; } .chip.nach { background:rgba(255,184,77,0.2); border-color:rgba(255,184,77,0.7); }
+  .toast button { margin-left:12px; border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; background:rgba(0,43,12,0.85); color:#fff; cursor:pointer; }
   .fchip.an { background: rgba(255,184,77,0.22); border-color: rgba(255,184,77,0.75); }
   .portion { margin-top:16px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid transparent; }
   .portion .pl { display:flex; justify-content:space-between; font-size:14px; margin-bottom:8px; }
@@ -233,6 +237,7 @@
   .zutat { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.07); font-size:15px; }
   .zutat .sym { width:22px; text-align:center; font-weight:700; }
   .zutat .zn { flex:1; } .zutat .mass { opacity:.7; font-size:13px; margin-right:6px; white-space:nowrap; }
+  .still { opacity:.55; background:none; border-color:rgba(255,255,255,0.22); }
   .klein { padding:6px 12px; font-size:12.5px; }
   h3 { font-size:13px; letter-spacing:.16em; text-transform:uppercase; opacity:.65; margin:18px 0 8px; font-weight:600; }
   .anleitung { font-size:17px; line-height:1.55; white-space:pre-wrap; }
@@ -266,6 +271,63 @@
     if (/scheibe|spalte|zweig|streifen|slice|wedge|sprig|strip|twist/.test(m) && /^(blood orange|orange|lemon|lime|pineapple|apple|cucumber|mint|rosemary|ginger)$/.test(n)) return true;
     return !!(DEKO_ID[d.id] && DEKO_ID[d.id].test(n));
   };
+  // ---- Alkohol, Geschmack und Ersatz: aus Zutaten und Mengen geschätzt
+  const VOL = [[/everclear|grain alcohol/, 95], [/151|overproof/, 75], [/absinthe/, 60], [/green chartreuse/, 55], [/yellow chartreuse/, 43], [/root beer|ginger beer|vinegar|sirup of roses|extract|flavoring|essence/, 0],
+    [/sloe gin/, 26], [/malibu|coconut liqueur/, 21], [/(apricot|cherry|peach|blackberry|coffee) brandy|heering/, 24], [/southern comfort/, 35], [/bitters/, 45],
+    [/vodka|absolut|\bgin\b|\brum\b|tequila|mezcal|whisk|bourbon|scotch|\brye\b|brandy|cognac|cacha|pisco|applejack|jack daniel|crown royal|jim beam|johnnie|wild turkey|yukon|slivovitz|rakija|williams|marillenschnaps|bacardi|añejo/, 40],
+    [/pastis|ricard|pernod|ouzo|sambuca|anis|goldschl|cointreau|grand marnier|drambuie|benedictine|galliano|fernet/, 39], [/jägermeister|jagermeister/, 35], [/triple sec|curacao/, 28], [/campari/, 25], [/aperol/, 11], [/cynar|suze/, 16],
+    [/averna|amaro|ramazzotti|limoncello|licor 43|amaretto/, 29], [/pimm/, 25], [/berliner luft|baileys|irish cream|advocaat/, 17], [/vermouth|lillet|dubonnet/, 16], [/^(ruby )?port|sherry/, 18],
+    [/kahlua|tia maria|frangelico|midori|chambord|passoa|pisang|st[. -]*germain|creme de|liqueur|schnapps|hot damn|firewater|apfelkorn/, 20], [/wine|^rose$|champagne|prosecco|^sekt/, 12], [/beer|lager|corona|guinness|cider|^zima/, 5]];
+  const volVon = (n) => { n = norm(n); const x = VOL.find((v) => v[0].test(n)); return x ? x[1] : 0; };
+  const SPRUDEL = /cola|soda|tonic|sprite|7-up|lemonade|limeade|ginger ale|ginger beer|root beer|dr\. pepper|surge|mountain dew|fresca|bitter lemon|champagne|prosecco|sekt|beer|lager|corona|guinness|cider|zima|sarsap|russchian/;
+  // Menge in cl; ohne Angabe: Auffüller 10 cl, sonst 0
+  const clVon = (n, m) => {
+    n = norm(n); m = norm(m).replace(/^(saft von|juice of)\s*/, ''); const t = m.match(MRE);
+    if (!t) return SPRUDEL.test(n) || /soda water|club soda|carbonated|auffüll|top up/.test(n + ' ' + m) ? 10 : /cream$/.test(n) && !/garnier|garnish/.test(m) ? 3 : 0;
+    const v = t[2] ? (wert(t[1]) + wert(t[2])) / 2 : wert(t[1]), e = t[3] || '';
+    const f = [[/^cl\b/, 1], [/^ml\b/, 0.1], [/^l\b/, 100], [/^oz\b/, 3], [/^(tl|tsp)\b/, 0.5], [/^(el|tbsp)\b/, 1.5], [/^(spritzer|dash|tropfen)/, 0.1], [/^(schuss|splash)/, 2], [/^(tasse|cup)/, 20], [/^(glas|glass)/, 15], [/^(teil|part)/, 3], [/^(flasche|bottle)/, 70], [/^(dose|can)\b|^dosen/, 33], [/^(shot|jigger)/, 4.5], [/^kugel|^scoop/, 5]].find((x) => x[0].test(e));
+    if (f) return v * f[1];
+    if (/^saft|^juice/.test(e) || /(lemon|lime) juice/.test(n)) return v * 3;
+    return /^(egg|lemon$|lime$)/.test(n) ? v * 3 : /^\s*\d\/\d\s*$/.test(m) && volVon(n) ? v * 10 : 0;
+  };
+  const GESCHMACK = [['sauer', 'Sauer'], ['suess', 'Süß'], ['bitter', 'Bitter'], ['cremig', 'Cremig'], ['fruchtig', 'Fruchtig'], ['prickelnd', 'Prickelnd'], ['heiss', 'Heiß'], ['leicht', 'Leicht'], ['stark', 'Stark']];
+  const profil = (d) => {
+    const x = { ges: 0, alk: 0, sauer: 0, suess: 0, bitter: 0, cremig: 0, fruchtig: 0, prickelnd: 0 };
+    d.ing.forEach(([n0, m], i) => {
+      const n = norm(n0), v = clVon(n0, m); if (!v || d.dk[i] || /^ice\b(?!.*cream)|eiswürfel/.test(n)) return;
+      const a = volVon(n); if (!/^(sugar|zucker)/.test(n)) x.ges += v; x.alk += v * a / 100;
+      if (/(lemon|lime)( juice)?$|sweet and sour|sour mix/.test(n)) x.sauer += v; else if (/grapefruit juice|cranberry/.test(n)) x.sauer += v * 0.35;
+      if (/syrup|sirup|grenadine|sugar|zucker|honey|agave|falernum|cordial|cream of coconut|condensed milk|kool|jello|ice-cream|sherbet/.test(n)) x.suess += v * 1.2;
+      else if (/liqueur|creme de|schnapps|amaretto|triple sec|curacao|cointreau|kahlua|baileys|irish cream|limoncello|malibu|midori|chambord|frangelico|galliano|passoa|pisang|berliner luft|heering|(apricot|cherry|peach|blackberry) brandy|port|advocaat|licor 43|germain|southern comfort|drambuie/.test(n)) x.suess += v * 0.5;
+      else if (/cola|sprite|7-up|lemonade|soda$|root beer|dr\. pepper|surge|mountain|ginger/.test(n) && !/soda water|club soda|carbonated/.test(n)) x.suess += v * 0.18; else if (/juice|nectar|punch/.test(n) && !/lemon|lime|grapefruit|tomato/.test(n)) x.suess += v * 0.15;
+      if (/campari|averna|amaro|fernet|cynar|suze|ramazzotti|coffee|espresso|guinness/.test(n) && !/liqueur|brandy/.test(n)) x.bitter += v; else if (/aperol/.test(n)) x.bitter += v * 0.6; else if (/tonic|bitter lemon/.test(n)) x.bitter += v * 0.2; else if (/bitters/.test(n)) x.bitter += v * 2;
+      if (/cream(?! de)|milk|baileys|yoghurt|yogurt|advocaat|egg yolk/.test(n) && !/creme de|cream soda/.test(n)) x.cremig += v;
+      if ((/juice|nectar|fruit|mango|kiwi|papaya|banana|berr/.test(n) && !/lemon|lime|tomato/.test(n))) x.fruchtig += v;
+      if (SPRUDEL.test(n) && !/pink lemonade|limeade/.test(n) || /soda water|club soda|carbonated/.test(n)) x.prickelnd += v;
+    });
+    const t = norm(d.de || d.en), g = new Set(), q = (k) => (x.ges ? x[k] / x.ges : 0);
+    const wasser = /shake|rührglas|kalt rühren|mixing glass|stir until/.test(t) ? 1.22 : /eis\b|\bice\b/.test(t) ? 1.08 : 1;
+    d.vol = d.alc === 'Non alcoholic' ? 0 : x.ges && x.alk ? Math.round(x.alk / (x.ges * wasser) * 100) : null;
+    if (q('sauer') >= 0.13) g.add('sauer'); if (q('suess') >= 0.17 && q('suess') > q('sauer') * 0.9) g.add('suess'); if (q('bitter') >= 0.1) g.add('bitter'); if (q('cremig') >= 0.13) g.add('cremig');
+    if (q('fruchtig') >= 0.25) g.add('fruchtig'); if (q('prickelnd') >= 0.25) g.add('prickelnd');
+    if (/heiß|erhitz|\bhot\b|heat /.test(t) && !/ice-cream/.test(d.ing.map(([n]) => norm(n)).join()) && !/kalte milch|cold milk|abkühl|kalt stellen|kühlen lassen|cool|chill|ziehen lassen und kalt/.test(t) && !d.ing.some(([n]) => /^ice( cubes)?$/i.test(n))) g.add('heiss');
+    if (d.vol !== null && d.vol > 0 && d.vol <= 9) g.add('leicht'); if (d.vol >= 22) g.add('stark');
+    d.ges = g;
+  };
+  const STAERKE = (v) => (v <= 9 ? 'leicht' : v < 22 ? 'mittel' : 'stark');
+  // Schlüssel der fehlenden Zutat: womit es auch geht, jeweils mit kurzem Hinweis
+  const ERSATZ = { bluecuracao: ['orangenlikoer|ohne die blaue Farbe'], orangenlikoer: ['bluecuracao|der Drink wird blau'], 'limette/saft': ['zitrone/saft|etwas milder'], limette: ['zitrone|etwas milder'], 'zitrone/saft': ['limette/saft|etwas herber'], zitrone: ['limette|etwas herber'],
+    limecordial: ['limette/saft|mit etwas Zucker'], sourmix: ['zitrone/saft|mit Zucker', 'limette/saft|mit Zucker'], wodka: ['gin|kräftiger im Geschmack', 'rum/weiss|etwas süßer'], gin: ['wodka|viel milder'], 'rum/weiss': ['cachaca|etwas grasiger', 'wodka|milder'], 'rum/braun': ['rum|leichter'], 'rum/gold': ['rum|'], rum: ['cachaca|etwas grasiger'], rumspiced: ['rum|mit einer Prise Zimt'], overproof: ['rum|weniger stark'], bacardilimon: ['rum/weiss|mit etwas Zitrone'], cachaca: ['rum/weiss|'], kokoslikoer: ['rum/weiss|mit etwas Kokoscreme'],
+    tequila: ['mezcal|rauchiger'], mezcal: ['tequila|ohne den Rauch'], islay: ['whisky/scotch|weniger rauchig', 'whisky|ohne den Rauch'], 'weinbrand/cognac': ['weinbrand|', 'whisky|anderer Charakter'], weinbrand: ['whisky|anderer Charakter'], apfelbrand: ['weinbrand|'], pisco: ['weinbrand|', 'tequila|anderer Charakter'], southerncomfort: ['whisky|mit etwas Pfirsichlikör'], yukonjack: ['whisky|mit etwas Honig'], drambuie: ['whisky/scotch|mit etwas Honig', 'whisky|mit etwas Honig'], benedictine: ['drambuie|'],
+    campari: ['aperol|milder und süßer'], aperol: ['campari|viel bitterer, nimm die Hälfte'], amaro: ['jaegermeister|würziger', 'fernet|viel bitterer, nimm die Hälfte'], fernet: ['amaro|milder'], jaegermeister: ['amaro|bitterer'], 'wermut/trocken': ['lillet|etwas süßer', 'sherry|nussiger', 'wein/weiss|leichter'], 'wermut/rot': ['dubonnet|', 'portwein|süßer', 'amaro|bitterer'], lillet: ['wermut/trocken|trockener', 'wein/weiss|leichter'], dubonnet: ['wermut/rot|'], portwein: ['wermut/rot|würziger'], sherry: ['wermut/trocken|'], pimms: ['wermut/rot|mit etwas Gin'],
+    amaretto: ['haselnusslikoer|', 'mandelsirup|ohne Alkohol, süßer'], haselnusslikoer: ['amaretto|'], mandelsirup: ['amaretto|mit Alkohol'], kaffeelikoer: ['kaffee|stark und mit Zucker'], kakaolikoer: ['schokosirup|ohne Alkohol, nimm die Hälfte'], schokosirup: ['kakaolikoer|mit Alkohol'], irishcream: ['sahne|mit etwas Whiskey und Zucker'], himbeerlikoer: ['cassis|', 'brombeerlikoer|', 'himbeersirup|ohne Alkohol', 'kirschlikoer|', 'grenadine|ohne Alkohol, süßer'], himbeersirup: ['grenadine|', 'himbeerlikoer|mit Alkohol'], grenadine: ['himbeersirup|', 'kirschlikoer|mit Alkohol'], cassis: ['himbeerlikoer|', 'brombeerlikoer|', 'kirschlikoer|', 'johannisbeersirup|ohne Alkohol'], johannisbeersirup: ['cassis|mit Alkohol', 'grenadine|'], brombeerlikoer: ['cassis|', 'himbeerlikoer|', 'kirschlikoer|'], kirschlikoer: ['cassis|', 'himbeerlikoer|', 'grenadine|ohne Alkohol, süßer'], maraschino: ['kirschlikoer|färbt rot'], erdbeerlikoer: ['himbeerlikoer|', 'kirschlikoer|'], sloegin: ['kirschlikoer|süßer'], pfirsichlikoer: ['marillenlikoer|'], marillenlikoer: ['pfirsichlikoer|'],
+    holunderlikoer: ['holundersirup|ohne Alkohol, süßer'], holundersirup: ['holunderlikoer|mit Alkohol'], anislikoer: ['ouzo|', 'pastis|'], pastis: ['ouzo|', 'anislikoer|süßer', 'absinth|stärker'], absinth: ['pastis|', 'ouzo|'], ouzo: ['anislikoer|', 'pastis|'], minzlikoer: ['minzsirup|ohne Alkohol'], minzsirup: ['minzlikoer|mit Alkohol'], 'licor 43': ['galliano|', 'vanillesirup|ohne Alkohol'], galliano: ['licor 43|'], vanillesirup: ['vanille|mit Zucker'], falernum: ['mandelsirup|mit etwas Limette'], limoncello: ['orangenlikoer|mit etwas Zitrone'],
+    drpepper: ['cola|'], rootbeer: ['cola|'], mountaindew: ['zitronenlimo|'], pinklemonade: ['zitronenlimo|'], zitronenlimo: ['pinklemonade|'], limettenlimo: ['zitronenlimo|'], grapefruitlimo: ['zitronenlimo|mit etwas Grapefruitsaft'], tonic: ['bitterlemon|süßer'], bitterlemon: ['tonic|mit etwas Zitrone'], russchian: ['tonic|'], gingerbeer: ['gingerale|milder'], gingerale: ['gingerbeer|schärfer'], cider: ['apfelsaft|ohne Alkohol'], stout: ['bier|leichter'], 'wein/rose': ['wein/weiss|'],
+    cranberrysaft: ['granatapfelsaft|', 'kirschsaft|'], granatapfelsaft: ['cranberrysaft|', 'kirschsaft|'], kirschsaft: ['cranberrysaft|'], grapefruitsaft: ['orange/saft|süßer'], maracujasaft: ['ananas/saft|', 'orange/saft|'], pfirsichnektar: ['marillennektar|', 'orange/saft|'], marillennektar: ['pfirsichnektar|', 'orange/saft|'], fruchtsaft: ['orange/saft|', 'ananas/saft|'], fruchtpunsch: ['cranberrysaft|', 'ananas/saft|'], 'ananas/saft': ['orange/saft|weniger süß'], 'orange/saft': ['ananas/saft|süßer'], 'blutorange': ['orange|'],
+    honig: ['agavendicksaft|', 'ahornsirup|'], agavendicksaft: ['honig|'], ahornsirup: ['honig|'], sahne: ['milch|weniger cremig', 'kokosmilch|schmeckt nach Kokos'], milch: ['sahne|mit Wasser verdünnt'], kokoscreme: ['kokosmilch|mit Zucker'], kokosmilch: ['kokoscreme|süßer'], orangenbitter: ['angostura|würziger'], angostura: ['orangenbitter|', 'peychaud|'], peychaud: ['angostura|'], pfirsichbitter: ['angostura|'], eistee: ['tee|gekühlt'], heisseschokolade: ['kakao|mit heißer Milch'] };
+  // Hinweis an fremde Dashboards; wer das Ereignis abbricht, übernimmt die Aktion selbst
+  const melden = (card, action) => window.dispatchEvent(new CustomEvent('barkeeper-card', { cancelable: true, detail: { card, action } }));
+  const KARTEN = new Set();
   class BarkeeperCard extends HTMLElement {
     setConfig(config) {
       const alt = this._cfg;
@@ -304,7 +366,8 @@
     }
     getGridOptions() { return { columns: 'full', min_columns: 6 }; }
     getCardSize() { return 12; }
-    disconnectedCallback() { if (this._ov && this._ov.innerHTML) this._schliessen(); }
+    connectedCallback() { if (this._ov) { KARTEN.add(this); melden(this, 'ready'); } }
+    disconnectedCallback() { KARTEN.delete(this); if (this._ov && this._ov.innerHTML) this._schliessen(); }
     set hass(hass) {
       const erst = !this._hass;
       this._hass = hass;
@@ -319,11 +382,11 @@
     }
     _aufbauen() {
       this.attachShadow({ mode: 'open' });
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="kopf glass"></div><div class="filter swiper"></div><div class="raster"></div></div><div id="ov" class="swiper"></div><div id="toast"></div>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="kopf glass"></div><div class="filter swiper"></div><div class="filter geschm swiper"></div><div class="raster"></div></div><div id="ov" class="swiper"></div><div id="toast"></div>`;
       this._kopf = this.shadowRoot.querySelector('.kopf');
       this._wrap = this.shadowRoot.querySelector('.wrap'); this._stil();
       this._raster = this.shadowRoot.querySelector('.raster');
-      this._filter = this.shadowRoot.querySelector('.filter');
+      this._filter = this.shadowRoot.querySelector('.filter'); this._geschm = this.shadowRoot.querySelector('.geschm');
       const mass = () => {
         const w = this._raster.clientWidth - 4; if (w <= 0) return;
         const sp = Math.max(2, Math.floor((w + 12) / 162));
@@ -341,6 +404,7 @@
       requestAnimationFrame(mass); setTimeout(mass, 500);
       this._ov = this.shadowRoot.getElementById('ov');
       this._raster.addEventListener('click', (e) => { const k = e.target.closest('.karte'); if (k) this._detail(k.dataset.id); });
+      KARTEN.add(this); melden(this, 'ready');
     }
     async _laden() {
       LANG = this._lang || LANG;
@@ -358,7 +422,7 @@
       const zaehl = {};
       this._drinks.forEach((d) => {
         d.z = d.ing.map(([n]) => kanon(n));
-        d.dk = d.ing.map(([n, m]) => istDeko(d, n, m)); d.muss = d.z.filter((e, i) => !d.dk[i]);
+        d.dk = d.ing.map(([n, m]) => istDeko(d, n, m)); d.muss = d.z.filter((e, i) => !d.dk[i]); profil(d);
         d.q = norm([d.n].concat(d.ing.map(([n]) => n), d.z.map((e) => (e.frei ? e.t : e.de + ' ' + e.en))).join(' | '));
         new Set(d.z.map((e) => e.t)).forEach((t) => { zaehl[t] = zaehl[t] || { n: t, c: 0 }; zaehl[t].c++; });
       });
@@ -384,6 +448,18 @@
     }
     _hab(zutat) { return this._habK(kanon(zutat).k); }
     _fehlend(d) { return [...new Set(d.muss.filter((e) => !this._habK(e.k)).map((e) => e.t))]; }
+    // Ersatz aus dem eigenen Bestand; bei alkoholfreien Drinks nie etwas mit Alkohol
+    _ersatz(d, e) {
+      const l = (/^wodka./.test(e.k) ? ['wodka|ohne das Aroma'] : /^whisky\//.test(e.k) ? ['whisky|anderer Charakter'] : ERSATZ[e.k] || []).concat(/\/./.test(e.k) && /^(rum|weinbrand)\//.test(e.k) ? [e.k.split('/')[0] + '|'] : []);
+      for (const x of l) {
+        if (d.z.some((z, i) => !d.dk[i] && deckt(z.k, x.split('|')[0]))) continue; // steckt schon im Drink
+        const [k, hinweis] = x.split('|'), hat = (this._bestand || []).map((n) => kanon(n)).find((b) => deckt(b.k, k));
+        if (!hat || (d.alc === 'Non alcoholic' && volVon(hat.en || hat.t))) continue;
+        return { t: hat.t, h: hinweis ? L(hinweis) : '' };
+      }
+      return null;
+    }
+    _ersetzbar(d) { const f = d.muss.filter((e) => !this._habK(e.k)), l = f.map((e) => this._ersatz(d, e)); return f.length && l.every(Boolean) ? [...new Set(l.map((x) => x.t))] : null; }
     _ohne(d) { return [...new Set(d.z.filter((e, i) => d.dk[i] && !this._habK(e.k)).map((e) => e.t))]; }
     // Welche Einkaeufe schalten die meisten neuen Cocktails frei?
     _kaufRechnen() {
@@ -430,13 +506,23 @@
       if (b[2] === 'ohne') return d.alc === 'Non alcoholic';
       return d.ing.some(([n]) => b[2].test(norm(n)));
     }
-    _gefiltert() { return (this._drinks || []).filter((d) => this._passt(d, this._basis)); }
+    _schmeckt(d, ohne) { return [...(this._gs || [])].every((g) => g === ohne || d.ges.has(g)); }
+    _gefiltert() { return (this._drinks || []).filter((d) => this._passt(d, this._basis) && this._schmeckt(d)); }
     _filterRender() {
       if (!this._filter || !this._drinks) return;
       this._filter.innerHTML = BASEN.map(([k, t]) => {
-        const n = k === 'alle' ? this._drinks.length : this._drinks.filter((d) => this._passt(d, k)).length;
+        const n = this._drinks.filter((d) => this._passt(d, k) && this._schmeckt(d)).length;
         return `<button class="fchip ${this._basis === k ? 'an' : ''}" data-b="${k}">${L(t)}<span class="zahl">${n}</span></button>`;
       }).join('');
+      this._geschm.innerHTML = `<span class="gtitel">${L('Geschmack')}</span>` + GESCHMACK.map(([k, t]) => {
+        const an = this._gs && this._gs.has(k), n = this._drinks.filter((d) => this._passt(d, this._basis) && this._schmeckt(d) && d.ges.has(k)).length;
+        return `<button class="fchip klein2 ${an ? 'an' : ''}" data-g="${k}" ${n || an ? '' : 'disabled'}>${L(t)}<span class="zahl">${n}</span></button>`;
+      }).join('') + (this._gs && this._gs.size ? `<button class="fchip klein2" data-g="">✕ ${L('Zurücksetzen')}</button>` : '');
+      this._geschm.querySelectorAll('.fchip').forEach((b) => b.onclick = () => {
+        const g = b.dataset.g; this._gs = this._gs || new Set();
+        if (!g) this._gs.clear(); else if (this._gs.has(g)) this._gs.delete(g); else { this._gs.add(g); if (g === 'leicht') this._gs.delete('stark'); if (g === 'stark') this._gs.delete('leicht'); }
+        const x = this._geschm.scrollLeft; this._render(); this._geschm.scrollLeft = x; this._raster.scrollTop = 0;
+      });
       this._filter.querySelectorAll('.fchip').forEach((b) => b.onclick = () => {
         this._basis = b.dataset.b; const x = this._filter.scrollLeft; this._render(); this._filter.scrollLeft = x; this._raster.scrollTop = 0;
       });
@@ -483,7 +569,7 @@
         this._kopf.querySelector('[data-a=inv]').onclick = () => this._inventar();
         this._kopf.querySelector('[data-a=zufall]').onclick = () => this._zufall();
         this._kopf.querySelector('[data-a=kaufen]').onclick = () => this._kaufen();
-        this._kopf.querySelector('[data-a=einkauf]').onclick = () => { history.pushState(null, '', '/todo?entity_id=' + encodeURIComponent(this._cfg.shopping_list)); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
+        this._kopf.querySelector('[data-a=einkauf]').onclick = () => { if (!melden(this, 'cart')) return; history.pushState(null, '', '/todo?entity_id=' + encodeURIComponent(this._cfg.shopping_list)); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
         const s = this._kopf.querySelector('.suche');
         s.oninput = () => { this._suche = s.value; this._rasterRender(); };
       }
@@ -500,6 +586,7 @@
         const leer = !(this._bestand || []).length;
         this._raster.innerHTML = `<div class="hinweis">${leer && this._tab !== 'alle'
           ? L('Noch keine Flaschen eingetragen.<br>Tippe auf <b>Meine Flaschen</b> und füge hinzu, was du zu Hause hast.')
+          : (this._gs && this._gs.size) || this._basis !== 'alle' || (this._q && this._q.trim()) ? L('Hier passt nichts zu dieser Auswahl.<br>Nimm einen Filter weg oder schau unter <b>Alle</b>.')
           : this._tab === 'kann' ? L('Mit deinen Flaschen geht noch kein Cocktail ganz auf.<br>Schau unter <b>Fehlt 1</b>, was dir am wenigsten fehlt.')
           : this._tab === 'fav' ? L('Noch keine Favoriten.<br>Öffne einen Cocktail und tippe auf das Herz oder die Sterne.')
           : L('Nichts gefunden.')}</div>`;
@@ -512,12 +599,13 @@
           ${MARKE(this._wert(d.id))}
           ${f.length === 0 && this._tab !== 'kann' ? '<div class="marke">✓ ' + L('Alles da') + '</div>' : ''}
           <div class="name">${esc(d.n)}</div>
-          <div class="info ${f.length === 1 ? 'fehlt' : 'leer'}">${f.length === 0 ? (this._ohne(d).length ? L('Ohne Deko: ') + esc(this._ohne(d).join(', ')) : d.alc === 'Non alcoholic' ? L('Alkoholfrei') : esc(d.z.filter((e) => e.k !== '*').map((e) => e.t).filter((t, i, a) => a.indexOf(t) === i).slice(0, 3).join(', '))) : L('Fehlt: ') + esc(f.join(', '))}</div>
+          <div class="info ${f.length === 1 ? 'fehlt' : 'leer'}">${f.length === 0 ? (this._ohne(d).length ? L('Ohne Deko: ') + esc(this._ohne(d).join(', ')) : d.alc === 'Non alcoholic' ? L('Alkoholfrei') : esc(d.z.filter((e) => e.k !== '*').map((e) => e.t).filter((t, i, a) => a.indexOf(t) === i).slice(0, 3).join(', '))) : (f.length < 3 && this._ersetzbar(d) ? '<span class="ok">' + L('Geht mit: ') + esc(this._ersetzbar(d).join(', ')) + '</span>' : L('Fehlt: ') + esc(f.join(', ')))}</div>
         </div>`).join('');
     }
     _einkaufZahl() { const e = this._hass && this._hass.states[this._cfg.shopping_list]; return e && !isNaN(e.state) ? e.state : ''; }
-    _schliessen() { this._invQ = ''; this._invFokus = false; this._ovArt = null; this._ov.innerHTML = ''; }
+    _schliessen() { melden(this, 'close'); this._wahl = null; this._invQ = ''; this._invFokus = false; this._ovArt = null; this._ov.innerHTML = ''; }
     _dialog(titel, inhalt, extra) {
+      melden(this, 'open');
       this._ov.innerHTML = `<div class="overlay"><div class="dialog"><div class="dkopf"><h2>${titel}</h2>${extra || ''}<button class="zu">✕</button></div>${inhalt}</div></div>`;
       const o = this._ov.querySelector('.overlay');
       o.onclick = (e) => { if (e.target === o) this._schliessen(); };
@@ -534,14 +622,14 @@
       if (this._portionId !== id) { this._portionId = id; this._portionen = 1; }
       const pTxt = (p) => p === 1 ? '1 Cocktail' : p + ' Cocktails';
       const zeilen = d.ing.map(([n, m], i) => {
-        const e = kanon(n), hab = this._habK(e.k), dk = d.dk[i];
-        return `<div class="zutat"><span class="sym ${hab ? 'ok' : dk ? 'leer' : 'fehlt'}">${hab ? '✓' : dk ? '○' : '✗'}</span><span class="zn">${esc(e.t)}${dk ? ` <small class="leer">${L('Deko, geht auch ohne')}</small>` : ''}</span>
+        const e = kanon(n), hab = this._habK(e.k), dk = d.dk[i], ers = hab || dk ? null : this._ersatz(d, e);
+        return `<div class="zutat"><span class="sym ${hab ? 'ok' : dk ? 'leer' : 'fehlt'}">${hab ? '✓' : dk ? '○' : '✗'}</span><span class="zn">${esc(e.t)}${dk ? ` <small class="leer">${L('Deko, geht auch ohne')}</small>` : ''}${ers ? `<small class="ers">${L('Geht auch mit: {0}', esc(ers.t))}${ers.h ? ' – ' + esc(ers.h) : ''}</small>` : ''}</span>
           <span class="mass" data-m="${esc(m)}">${esc(menge(m, this._portionen))}</span>
-          ${hab ? '' : `<button class="knopf klein" data-hab="${esc(e.t)}">${L('Hab ich')}</button><button class="knopf klein gold" data-kauf="${esc(e.t)}">＋ ${L('Einkaufsliste')}</button>`}</div>`;
+          ${hab ? (e.k === '*' ? '' : `<button class="knopf klein still" data-leer="${esc(e.t)}">${L('Leer')}</button>`) : `<button class="knopf klein" data-hab="${esc(e.t)}">${L('Hab ich')}</button><button class="knopf klein gold" data-kauf="${esc(e.t)}">＋ ${L('Einkaufsliste')}</button>`}</div>`;
       }).join('');
       const text = (LANG === 'en' ? d.en || d.de : d.de || d.en) || '';
       const dlg = this._dialog(esc(d.n), `<div class="dinhalt">
-        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc((LANG === 'en' ? EN_TEXT.glaeser : GLAS)[norm(d.glas)] || d.glas) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
+        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc((LANG === 'en' ? EN_TEXT.glaeser : GLAS)[norm(d.glas)] || d.glas) : ''}${d.vol ? `<br>${L('Etwa {0} % Vol.', d.vol)} · ${L(STAERKE(d.vol))}` : ''}${d.ges.size ? '<br>' + esc(GESCHMACK.filter(([k]) => d.ges.has(k) && k !== 'leicht' && k !== 'stark').map(([, t]) => L(t)).join(', ')) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
           ${STERNE(w.note)}
           <div class="portion"><div class="pl"><span>${L('Menge')}</span><b id="pz">${pTxt(this._portionen)}</b></div>
             <input type="range" id="pr" min="1" max="4" step="1" value="${this._portionen}" style="--f:${(this._portionen - 1) / 3 * 100}%" aria-label="${L('Anzahl Cocktails')}">
@@ -555,6 +643,7 @@
       const nm = dlg.querySelector('[data-nochmal]'); if (nm) nm.onclick = () => this._zufall();
       dlg.querySelectorAll('[data-kauf]').forEach((b) => b.onclick = () => this._einkaufen([b.dataset.kauf]));
       dlg.querySelectorAll('[data-hab]').forEach((b) => b.onclick = () => this._hinzu(b.dataset.hab));
+      dlg.querySelectorAll('[data-leer]').forEach((b) => b.onclick = () => this._leer(b.dataset.leer));
       const a = dlg.querySelector('[data-alle]'); if (a) a.onclick = () => this._einkaufen(f);
       const pr = dlg.querySelector('#pr');
       pr.oninput = () => {
@@ -595,7 +684,7 @@
         <h3 id="vsh"></h3>
         <div class="chips" id="vs"></div>
         <h3>${L('Zu Hause ({0})', inv.length)}</h3>
-        <div class="chips">${inv.length ? inv.map((n) => `<button class="chip hab" data-weg="${esc(n)}">${esc(kanon(n).t)}<span class="x">✕</span></button>`).join('') : `<span class="leer">${L('Noch nichts eingetragen.')}</span>`}</div>
+        <div class="chips">${inv.length ? inv.map((n) => n === this._wahl ? `<span class="paar"><button class="chip nach" data-nach="${esc(n)}">${esc(kanon(n).t)}: ${L('leer, nachkaufen')}</button><button class="chip" data-weg="${esc(n)}">${L('nur entfernen')}</button></span>` : `<button class="chip hab" data-wahl="${esc(n)}">${esc(kanon(n).t)}<span class="x">✕</span></button>`).join('') : `<span class="leer">${L('Noch nichts eingetragen.')}</span>`}</div>
         <div class="meta" style="margin-top:14px">${L('Eis, Wasser, Zucker, Salz und Sodawasser gelten immer als vorhanden. „Limette“ zählt auch für Saft und Schale, „Rum“ auch für weißen und braunen Rum.')}</div>
       </div>`);
       const neu = dlg.querySelector('#neu');
@@ -613,6 +702,8 @@
       neu.onblur = () => { this._invFokus = false; };
       dlg.querySelector('#neuok').onclick = ok;
       neu.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+      dlg.querySelectorAll('[data-wahl]').forEach((b) => b.onclick = () => { this._wahl = b.dataset.wahl; const y = dlg.querySelector('.inv').scrollTop; this._inventar(); this._ov.querySelector('.inv').scrollTop = y; });
+      dlg.querySelectorAll('[data-nach]').forEach((b) => b.onclick = () => this._leer(b.dataset.nach));
       dlg.querySelectorAll('[data-weg]').forEach((b) => b.onclick = () => this._weg(b.dataset.weg));
     }
     async _hinzu(name) {
@@ -629,7 +720,18 @@
       this._render(); if (this._ovArt === 'inv') this._inventar();
       try { await this._hass.callService('todo', 'remove_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast(L('Fehler beim Entfernen')); }
     }
-    async _einkaufen(namen) {
+    // Flasche leer: aus dem Bestand nehmen und auf die Einkaufsliste setzen, mit Rückgängig
+    async _leer(name) {
+      LANG = this._lang || LANG;
+      const e = kanon(name), b = this._bestand || [], n = b.find((x) => x === name) || b.find((x) => kanon(x).k === e.k) || b.find((x) => deckt(kanon(x).k, e.k)); if (!n) return;
+      const t = kanon(n).t; await this._weg(n); if (this._ovArt === 'detail') this._detail(this._ovId, this._ueb);
+      const neu = await this._einkaufen([t], true);
+      this._toast(L('{0} ist leer und steht auf der Einkaufsliste', t), async () => {
+        if (neu && neu.length) this._hass.callService('todo', 'remove_item', { item: t }, { entity_id: this._cfg.shopping_list }).catch(() => {});
+        await this._hinzu(n);
+      });
+    }
+    async _einkaufen(namen, still) {
       LANG = this._lang || LANG;
       let vorhanden = [];
       try {
@@ -640,14 +742,27 @@
       for (const n of neu) {
         try { await this._hass.callService('todo', 'add_item', { item: n }, { entity_id: this._cfg.shopping_list }); } catch (e) { this._toast(L('Fehler: Einkaufsliste')); return; }
       }
+      if (still) return neu;
       this._toast(neu.length ? (neu.length === 1 ? L('{0} auf die Einkaufsliste gesetzt', neu[0]) : L('{0} Zutaten auf die Einkaufsliste gesetzt', neu.length)) : L('Steht schon auf der Einkaufsliste'));
     }
-    _toast(t) {
+    _toast(t, zurueck) {
       const el = this.shadowRoot.getElementById('toast');
-      el.innerHTML = `<div class="toast">${esc(t)}</div>`;
-      clearTimeout(this._tt); this._tt = setTimeout(() => { el.innerHTML = ''; }, 2600);
+      el.innerHTML = `<div class="toast">${esc(t)}${zurueck ? `<button>${L('Rückgängig')}</button>` : ''}</div>`;
+      if (zurueck) el.querySelector('button').onclick = () => { el.innerHTML = ''; zurueck(); };
+      clearTimeout(this._tt); this._tt = setTimeout(() => { el.innerHTML = ''; }, zurueck ? 6000 : 2600);
     }
   }
+  // Für andere Karten und Skripte: Zutaten erkennen, Gekauftes in die Flaschenliste übernehmen
+  window.barkeeperCard = {
+    version: VERSION, cards: KARTEN, kanon, deckt,
+    async gekauft(hass, name, liste) {
+      const e = kanon(name); if (e.frei || e.k === '*') return null;
+      const r = await hass.callWS({ type: 'todo/item/list', entity_id: liste });
+      if ((r.items || []).some((i) => i.status !== 'completed' && kanon(i.summary).t === e.t)) return null;
+      await hass.callService('todo', 'add_item', { item: e.t }, { entity_id: liste });
+      return e.t;
+    },
+  };
   if (!customElements.get('barkeeper-card')) customElements.define('barkeeper-card', BarkeeperCard);
   window.customCards = window.customCards || [];
   window.customCards.push({ type: 'barkeeper-card', name: 'Barkeeper', description: 'Enter your bottles, find the cocktails you can mix, add what is missing to your shopping list', preview: false, documentationURL: 'https://github.com/caterashi/barkeeper-card' });
