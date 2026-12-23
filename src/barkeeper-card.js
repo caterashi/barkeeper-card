@@ -2,15 +2,23 @@
 // Quelle: https://github.com/caterashi/barkeeper-card – Lizenz: MIT
 (() => {
   const VERSION = '__VERSION__';
+  // Sprache der Oberfläche: Deutsch steht im Code, Englisch in src/en.json. L('Text {0}', wert) übersetzt.
+  const EN_TEXT = __EN__;
+  let LANG = 'de';
+  const L = (s, ...w) => { const t = LANG === 'en' && EN_TEXT.ui[s] !== undefined ? EN_TEXT.ui[s] : s; return w.length ? t.replace(/\{(\d)\}/g, (_, i) => w[i]) : t; };
+  const seitenSprache = () => (String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en');
   const REZEPTE = __REZEPTE__;
   // Zutaten: englischer Name | deutscher Name | Schluessel. "familie/sorte": eine Flasche ohne Sorte (z. B. Limette) deckt jede Sorte
   // der Familie ab, eine bestimmte Sorte nur sich selbst und das allgemeine Rezept. "*" gilt immer als vorhanden.
   const ZUTATEN = "gin|Gin|gin\nvodka|Wodka|wodka\nabsolut vodka|Wodka|wodka\nlemon juice|Zitronensaft|zitrone/saft\nfresh lemon juice|Zitronensaft|zitrone/saft\nlemon|Zitrone|zitrone\nlemon peel|Zitronenschale|zitrone/schale\nsugar|Zucker|*\nice|Eis|*\nice cubes|Eis|*\ncrushed ice|Eis|*\ncubed ice|Eis|*\nwater|Wasser|*\nsalt|Salz|*\npepper|Pfeffer|*\nblack pepper|Schwarzer Pfeffer|*\nsoda water|Sodawasser|*\nclub soda|Sodawasser|*\ncarbonated water|Sodawasser|*\npowdered sugar|Staubzucker|*\nbrown sugar|Brauner Zucker|*\ndemerara sugar|Brauner Zucker|*\nsugar syrup|Zuckersirup|*\nsimple syrup|Zuckersirup|*\norange juice|Orangensaft|orange/saft\norange|Orange|orange\norange peel|Orangenschale|orange/schale\norange spiral|Orangenschale|orange/schale\nblood orange|Blutorange|blutorange\nlime juice|Limettensaft|limette/saft\nfresh lime juice|Limettensaft|limette/saft\nlime|Limette|limette\nlime peel|Limettenschale|limette/schale\nroses sweetened lime juice|Lime Juice Cordial (gesüßt)|limecordial\nlimeade|Limettenlimonade|limettenlimo\ngrenadine|Grenadine|grenadine\nlight rum|Weißer Rum|rum/weiss\nwhite rum|Weißer Rum|rum/weiss\nsilver rum|Weißer Rum|rum/weiss\nrum|Rum|rum\ndark rum|Brauner Rum|rum/braun\ngold rum|Goldener Rum|rum/gold\nañejo rum|Gereifter Rum (Añejo)|rum/gold\nblackstrap rum|Dunkler Rum (Blackstrap)|rum/braun\nspiced rum|Spiced Rum|rumspiced\n151 proof rum|Overproof-Rum (75 %)|overproof\nbacardi limon|Bacardi Limón|bacardilimon\nmalibu rum|Malibu (Kokosrum)|kokoslikoer\ncoconut liqueur|Kokoslikör|kokoslikoer\ncachaca|Cachaça|cachaca\ntriple sec|Triple Sec|orangenlikoer\ncointreau|Cointreau|orangenlikoer\norange curacao|Orange Curaçao|orangenlikoer\ngrand marnier|Grand Marnier|orangenlikoer\nblue curacao|Blue Curaçao|bluecuracao\nmilk|Milch|milch\ncoffee|Kaffee|kaffee\nespresso|Espresso|kaffee\ndry vermouth|Trockener Wermut|wermut/trocken\nsweet vermouth|Roter Wermut|wermut/rot\nrosso vermouth|Roter Wermut|wermut/rot\nvermouth|Wermut|wermut\ndubonnet rouge|Dubonnet Rouge|dubonnet\nlillet blanc|Lillet Blanc|lillet\nlillet|Lillet|lillet\npineapple juice|Ananassaft|ananas/saft\npineapple|Ananas|ananas/frucht\npineapple syrup|Ananassirup|ananassirup\ntequila|Tequila|tequila\nmezcal|Mezcal|mezcal\namaretto|Amaretto|amaretto\nkahlua|Kahlúa|kaffeelikoer\ncoffee liqueur|Kaffeelikör|kaffeelikoer\ntia maria|Tia Maria|kaffeelikoer\ncoffee brandy|Kaffeelikör|kaffeelikoer\negg white|Eiweiß|ei\negg|Ei|ei\negg yolk|Eigelb|ei\nbaileys irish cream|Baileys|irishcream\nirish cream|Irish Cream|irishcream\nmint|Minze|minze\nangostura bitters|Angostura Bitter|angostura\nbitters|Angostura Bitter|angostura\norange bitters|Orangenbitter|orangenbitter\npeach bitters|Pfirsichbitter|pfirsichbitter\npeychaud bitters|Peychaud's Bitter|peychaud\nmaraschino cherry|Cocktailkirsche|kirsche\ncherry|Cocktailkirsche|kirsche\ncherries|Kirschen|kirsche\nmaraschino liqueur|Maraschino|maraschino\ncranberry juice|Cranberrysaft|cranberrysaft\nscotch|Scotch|whisky/scotch\nblended scotch|Scotch|whisky/scotch\nislay single malt scotch|Islay Single Malt|islay\njohnnie walker|Johnnie Walker|whisky/scotch\nwhiskey|Whiskey|whisky\nwhisky|Whisky|whisky\nblended whiskey|Blended Whiskey|whisky/blended\nbourbon|Bourbon|whisky/bourbon\njim beam|Jim Beam (Bourbon)|whisky/bourbon\nwild turkey|Wild Turkey (Bourbon)|whisky/bourbon\njack daniels|Jack Daniel's|whisky/tennessee\ntennessee whiskey|Tennessee Whiskey|whisky/tennessee\nirish whiskey|Irish Whiskey|whisky/irish\nrye whiskey|Rye Whiskey|whisky/rye\nrye|Rye Whiskey|whisky/rye\ncrown royal|Crown Royal (Kanada)|whisky/kanada\nsouthern comfort|Southern Comfort|southerncomfort\nyukon jack|Yukon Jack|yukonjack\ndrambuie|Drambuie|drambuie\nbrandy|Weinbrand|weinbrand\ncognac|Cognac|weinbrand/cognac\napple brandy|Apfelbrand|apfelbrand\napplejack|Apfelbrand (Applejack)|apfelbrand\napricot brandy|Marillenlikör|marillenlikoer\ncherry brandy|Kirschlikör|kirschlikoer\ncherry heering|Kirschlikör (Heering)|kirschlikoer\ncherry liqueur|Kirschlikör|kirschlikoer\nblackberry brandy|Brombeerlikör|brombeerlikoer\ncreme de mure|Brombeerlikör (Crème de Mûre)|brombeerlikoer\npeach brandy|Pfirsichlikör|pfirsichlikoer\npeach schnapps|Pfirsichlikör|pfirsichlikoer\npeachtree schnapps|Pfirsichlikör|pfirsichlikoer\npisco|Pisco|pisco\ncoca-cola|Cola|cola\npepsi cola|Cola|cola\nlight cream|Sahne|sahne\ncream|Sahne|sahne\nheavy cream|Schlagsahne|sahne\nwhipping cream|Schlagsahne|sahne\nhalf-and-half|Kaffeesahne|sahne\nwhipped cream|Geschlagene Sahne|sahne\ncream of coconut|Kokoscreme|kokoscreme\ncoconut milk|Kokosmilch|kokosmilch\ncoconut syrup|Kokossirup|kokossirup\ntonic water|Tonic Water|tonic\ntonic|Tonic Water|tonic\nbitter lemon|Bitter Lemon|bitterlemon\nschweppes russchian|Schweppes Russchian|russchian\nginger ale|Ginger Ale|gingerale\nginger beer|Ginger Beer|gingerbeer\nroot beer|Root Beer|rootbeer\nsarsaparilla|Root Beer (Sarsaparilla)|rootbeer\nlemon-lime soda|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\nsprite|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\n7-up|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\nlemonade|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\ncarbonated soft drink|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\npink lemonade|Pink Lemonade|pinklemonade\nfresca|Grapefruitlimonade|grapefruitlimo\nsurge|Mountain Dew|mountaindew\nmountain dew|Mountain Dew|mountaindew\ndr. pepper|Dr Pepper|drpepper\ngrape soda|Traubenlimonade|traubenlimo\nzima|Zitronen-Mischgetränk mit Alkohol|zima\ngrapefruit juice|Grapefruitsaft|grapefruitsaft\napple juice|Apfelsaft|apfelsaft\npassion fruit juice|Maracujasaft|maracujasaft\ngrape juice|Traubensaft|traubensaft\ntomato juice|Tomatensaft|tomatensaft\nfruit juice|Fruchtsaft|fruchtsaft\nfruit punch|Früchtepunsch|fruchtpunsch\npomegranate juice|Granatapfelsaft|granatapfelsaft\ncherry juice|Kirschsaft|kirschsaft\npeach nectar|Pfirsichnektar|pfirsichnektar\napricot nectar|Marillennektar|marillennektar\nnutmeg|Muskatnuss|muskat\nvanilla extract|Vanilleextrakt|vanille\nvanilla|Vanille|vanille\nvanilla syrup|Vanillesirup|vanillesirup\nalmond flavoring|Mandelaroma|mandelaroma\nred wine|Rotwein|wein/rot\nwhite wine|Weißwein|wein/weiss\nrose|Roséwein|wein/rose\nwine|Wein|wein\nport|Portwein|portwein\nruby port|Portwein (Ruby)|portwein\nsherry|Sherry|sherry\nprosecco|Prosecco|schaumwein\nchampagne|Champagner|schaumwein\nsweet and sour|Sweet-and-Sour-Mix|sourmix\nsour mix|Sweet-and-Sour-Mix|sourmix\ndaiquiri mix|Daiquiri-Mix|daiquirimix\npina colada mix|Piña-Colada-Mix|pinacoladamix\nsambuca|Sambuca|anislikoer\nblack sambuca|Schwarzer Sambuca|anislikoer\nanis|Anislikör|anislikoer\nanisette|Anislikör|anislikoer\nouzo|Ouzo|ouzo\nricard|Pastis (Ricard)|pastis\npernod|Pernod|pastis\nabsinthe|Absinth|absinth\nyoghurt|Joghurt|joghurt\ncampari|Campari|campari\naperol|Aperol|aperol\ncreme de cacao|Crème de Cacao|kakaolikoer\ndark creme de cacao|Dunkle Crème de Cacao|kakaolikoer\nchocolate liqueur|Schokoladenlikör|kakaolikoer\ngodiva liqueur|Schokoladenlikör (Godiva)|kakaolikoer\ngalliano|Galliano|galliano\ncinnamon|Zimt|zimt\nbeer|Bier|bier\nlager|Bier (Lager)|bier\ncorona|Bier (Corona)|bier\nguinness stout|Guinness|stout\ncider|Cider|cider\ncloves|Nelken|nelken\nginger|Ingwer|ingwer\nginger syrup|Ingwersirup|ingwersirup\nchambord raspberry liqueur|Himbeerlikör (Chambord)|himbeerlikoer\nraspberry liqueur|Himbeerlikör|himbeerlikoer\nraspberry syrup|Himbeersirup|himbeersirup\ngreen chartreuse|Chartreuse (grün)|chartreuse/gruen\nyellow chartreuse|Chartreuse (gelb)|chartreuse/gelb\nolive|Olive|olive\nolive brine|Olivenlake|olive\nhoney|Honig|honig\nhoney syrup|Honigsirup|honig\nbenedictine|Bénédictine|benedictine\ncreme de cassis|Crème de Cassis|cassis\nblackcurrant cordial|Johannisbeersirup|johannisbeersirup\nlimoncello|Limoncello|limoncello\ngoldschlager|Goldschläger (Zimtlikör)|zimtlikoer\nhot damn|Zimtlikör|zimtlikoer\nfirewater|Zimtlikör|zimtlikoer\njägermeister|Jägermeister|jaegermeister\njagermeister|Jägermeister|jaegermeister\nmidori melon liqueur|Melonenlikör (Midori)|melonenlikoer\nmelon liqueur|Melonenlikör|melonenlikoer\nchocolate|Schokolade|schokolade\nchocolate syrup|Schokoladensirup|schokosirup\nhot chocolate|Heiße Schokolade|heisseschokolade\ncocoa powder|Kakaopulver|kakao\nelderflower cordial|Holunderblütensirup|holundersirup\nst. germain|Holunderlikör (St-Germain)|holunderlikoer\nst-germain|Holunderlikör (St-Germain)|holunderlikoer\nstrawberries|Erdbeeren|erdbeeren\nstrawberry liqueur|Erdbeerlikör|erdbeerlikoer\nstrawberry schnapps|Erdbeerlikör|erdbeerlikoer\ntea|Tee|tee\niced tea|Eistee|eistee\naverna|Averna|amaro\namaro|Amaro|amaro\namaro montenegro|Amaro Montenegro|amaro\nfrangelico|Haselnusslikör (Frangelico)|haselnusslikoer\nabsolut citron|Zitronenwodka|wodkazitrone\nvanilla vodka|Vanillewodka|wodkavanille\npeach vodka|Pfirsichwodka|wodkapfirsich\ncranberry vodka|Cranberrywodka|wodkacranberry\nlime vodka|Limettenwodka|wodkalimette\nraspberry vodka|Himbeerwodka|wodkahimbeer\nabsolut kurant|Johannisbeerwodka|wodkajohannisbeere\nabsolut peppar|Pfefferwodka|wodkapfeffer\nsloe gin|Schlehenlikör (Sloe Gin)|sloegin\ntabasco sauce|Tabasco|tabasco\nhot sauce|Scharfe Sauce|tabasco\nworcestershire sauce|Worcestersauce|worcester\nsoy sauce|Sojasauce|sojasauce\neverclear|Hochprozentiger Alkohol (95 %)|neutralalkohol\ngrain alcohol|Hochprozentiger Alkohol (95 %)|neutralalkohol\ncondensed milk|Kondensmilch (gezuckert)|kondensmilch\napple|Apfel|apfel\napfelkorn|Apfelkorn|apfelkorn\nkiwi|Kiwi|kiwi\nkiwi liqueur|Kiwilikör|kiwilikoer\nkool-aid|Kool-Aid (Getränkepulver)|koolaid\nmango|Mango|mango\npapaya|Papaya|papaya\nbanana|Banane|banane\nbanana liqueur|Bananenlikör|bananenlikoer\ncreme de banane|Bananenlikör|bananenlikoer\npisang ambon|Pisang Ambon|pisangambon\npassoa|Maracujalikör (Passoã)|maracujalikoer\npassion fruit syrup|Maracujasirup|maracujasirup\norgeat syrup|Mandelsirup (Orgeat)|mandelsirup\nfalernum|Falernum|falernum\ncardamom|Kardamom|kardamom\nwhite creme de menthe|Pfefferminzlikör (weiß)|minzlikoer\ngreen creme de menthe|Pfefferminzlikör (grün)|minzlikoer\nberliner luft|Berliner Luft|minzlikoer\nrumple minze|Pfefferminzlikör (Rumple Minze)|minzlikoer\npeppermint schnapps|Pfefferminzlikör|minzlikoer\nmint syrup|Minzsirup|minzsirup\nvanilla ice-cream|Vanilleeis|vanilleeis\nsherbet|Sorbet|sorbet\nfruit|Früchte|fruechte\nblackberries|Brombeeren|brombeeren\nrosemary|Rosmarin|rosmarin\nrosemary syrup|Rosmarinsirup|rosmarinsirup\nlavender|Lavendel|lavendel\nthyme|Thymian|thymian\nblueberry schnapps|Heidelbeerlikör|heidelbeerlikoer\nbutterscotch schnapps|Karamelllikör|karamelllikoer\nwormwood|Wermutkraut|wermutkraut\ncaramel coloring|Zuckercouleur|zuckercouleur\nsirup of roses|Rosensirup|rosensirup\nred chili flakes|Chiliflocken|chili\ncayenne pepper|Cayennepfeffer|chili\nfigs|Feigen|feigen\ncorn syrup|Maissirup|maissirup\nmaple syrup|Ahornsirup|ahornsirup\nagave syrup|Agavendicksaft|agavendicksaft\nbutter|Butter|butter\nmarshmallows|Marshmallows|marshmallows\njello|Götterspeisepulver|goetterspeise\ncumin seed|Kreuzkümmel|kreuzkuemmel\nasafoetida|Asant|asant\ncelery salt|Selleriesalz|selleriesalz\ncoriander|Koriander|koriander\nallspice|Piment|piment\ncucumber|Gurke|gurke\noreo cookie|Oreo-Kekse|oreo\nadvocaat|Eierlikör|eierlikoer\nramazzotti|Ramazzotti|amaro\namaro nonino|Amaro Nonino|amaro\ncynar|Cynar|amaro\nfernet branca|Fernet-Branca|fernet\nsekt|Sekt|schaumwein\npastis|Pastis|pastis\nslivovitz|Slivovitz|slivovitz\nrakija|Rakija|rakija\nwilliams|Williams|williams\nmarillenschnaps|Marillenschnaps|marillenschnaps\ncanadian whisky|Kanadischer Whisky|whisky/kanada\norangensaft|Orangensaft|orange/saft\nweisser rum|Weißer Rum|rum/weiss\nsprite / 7up|Zitronenlimonade (Sprite, 7Up)|zitronenlimo\neier|Ei|ei\nzitronen|Zitrone|zitrone\nlimetten|Limette|limette\norangen|Orange|orange";
   const EN = new Map(), DE = new Map(), TITEL = new Map();
   ZUTATEN.split('\n').forEach((l) => {
-    const [en, t, k] = l.split('|'), e = { t, k };
-    EN.set(en, e); if (!DE.has(t.toLowerCase())) DE.set(t.toLowerCase(), e); if (!TITEL.has(k)) TITEL.set(k, t);
+    const [en, de, k] = l.split('|'), alt = DE.get(de.toLowerCase());
+    const name = alt ? alt.en : EN_TEXT.zutaten[de] || en[0].toUpperCase() + en.slice(1);
+    const e = { de, en: name, k, get t() { return LANG === 'en' ? this.en : this.de; } };
+    EN.set(en, e); if (!alt) DE.set(de.toLowerCase(), e); if (!TITEL.has(k)) TITEL.set(k, e);
   });
+  DE.forEach((e) => { const n = e.en.toLowerCase(); if (!EN.has(n)) EN.set(n, e); });
   const kanon = (n) => {
     const a = String(n || '').toLowerCase().trim(), b = a.replace(/\s*\([^)]*\)\s*$/, '');
     return EN.get(a) || DE.get(a) || EN.get(b) || DE.get(b) || { t: String(n || '').trim(), k: b, frei: true };
@@ -100,7 +108,10 @@
     const b = BRUCH.find(([x]) => Math.abs(rest - x) < 0.05);
     return b ? (g ? g + ' ' : '') + b[1] : String(Math.round(v * 100) / 100).replace('.', ',');
   };
-  const menge = (m, f) => {
+  const M_RE = new RegExp('(?<![A-Za-zÄÖÜäöüß])(' + Object.keys(EN_TEXT.mengen).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-zÄÖÜäöüß])', 'g');
+  const wort = (s) => (LANG === 'en' ? s.replace(M_RE, (x) => EN_TEXT.mengen[x]).replace(/(\d),(\d)/g, '$1.$2').replace(/(^|\s)([2-9]|\d+[-–]\d+) (strip|slice|cube|piece|wedge|cup|glass|dash|splash|pinch|sprig)(?=$|\s)/g, (_, a, n, x) => `${a}${n} ${x}${/sh$|ch$|ss$/.test(x) ? 'es' : 's'}`) : s);
+  const menge = (m, f) => wort(mengeDe(m, f));
+  const mengeDe = (m, f) => {
     const s = (m || '').trim(); if (!s) return '';
     const t = s.match(MRE);
     if (!t) return s;
@@ -146,7 +157,7 @@
   }
   const HERZ = (an) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="${an ? '#ff5a6e' : 'none'}" stroke="${an ? '#ff5a6e' : 'currentColor'}" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5C5 15.6 2.5 12.2 2.5 8.6 2.5 5.9 4.6 4 7 4c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.4 0 4.5 1.9 4.5 4.6 0 3.6-2.5 7-9.5 11.9z"/></svg>`;
   const WUERFEL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.500" cy="8.500" r="1.600"/><circle cx="15.500" cy="8.500" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="8.500" cy="15.500" r="1.600"/><circle cx="15.500" cy="15.500" r="1.600"/></g></svg>';
-  const STERNE = (n) => `<div class="sterne" role="group" aria-label="Bewertung">${[1, 2, 3, 4, 5].map((i) => `<button data-st="${i}" class="${i <= n ? 'an' : ''}" aria-label="${i} Stern${i > 1 ? 'e' : ''}">★</button>`).join('')}</div>`;
+  const STERNE = (n) => `<div class="sterne" role="group" aria-label="${L('Bewertung')}">${[1, 2, 3, 4, 5].map((i) => `<button data-st="${i}" class="${i <= n ? 'an' : ''}" aria-label="${L(i > 1 ? '{0} Sterne' : '{0} Stern', i)}">★</button>`).join('')}</div>`;
   const CSS_GEM = `
   .herz { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,0.11); color:#fff; cursor:pointer; display:grid; place-items:center; }
   .dkopf h2 { flex:1; min-width:0; }
@@ -250,20 +261,25 @@
   const istDeko = (d, n, m) => {
     n = norm(n); m = norm(m);
     if (DEKO_NIE.includes(d.id) || /saft/.test(m)) return false;
-    if (/garnieren|für den rand/.test(m) || /peel$|spiral$|^nutmeg$/.test(n)) return true;
+    if (/garnieren|für den rand|garnish|for the rim/.test(m) || /peel$|spiral$|^nutmeg$/.test(n)) return true;
     if (/^(maraschino cherry|cherry|cherries|olive)$/.test(n)) return !/cl|ml/.test(m);
-    if (/scheibe|spalte|zweig|streifen/.test(m) && /^(blood orange|orange|lemon|lime|pineapple|apple|cucumber|mint|rosemary|ginger)$/.test(n)) return true;
+    if (/scheibe|spalte|zweig|streifen|slice|wedge|sprig|strip|twist/.test(m) && /^(blood orange|orange|lemon|lime|pineapple|apple|cucumber|mint|rosemary|ginger)$/.test(n)) return true;
     return !!(DEKO_ID[d.id] && DEKO_ID[d.id].test(n));
   };
   class BarkeeperCard extends HTMLElement {
     setConfig(config) {
       const alt = this._cfg;
-      this._cfg = Object.assign({ title: 'Bar', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '' }, config || {});
+      this._cfg = Object.assign({ title: 'Bar', language: 'auto', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '' }, config || {});
       this._tab = this._tab || 'kann';
       this._suche = this._suche || '';
       this._basis = this._basis || 'alle';
       this._stil();
       if (alt && this._hass) { this._merk = null; this._favStamp = this._invStamp = undefined; this._laden(); this.hass = this._hass; }
+    }
+    // auto: Sprache von Home Assistant, alles außer Deutsch wird Englisch
+    _sprache() {
+      const w = this._cfg.language, h = this._hass && ((this._hass.locale && this._hass.locale.language) || this._hass.language);
+      return (LANG = w === 'de' || w === 'en' ? w : h ? (/^(de|gsw)/i.test(h) ? 'de' : 'en') : seitenSprache());
     }
     _stil() {
       const w = this._wrap; if (!w) return;
@@ -276,13 +292,14 @@
     }
     static getConfigForm() {
       const liste = { entity: { filter: { domain: 'todo' } } };
-      const T = { title: 'Titel', bottles: 'Liste für deine Flaschen', shopping_list: 'Einkaufsliste', favorites: 'Liste für Favoriten (leer: nur in diesem Browser)',
+      const T = { title: 'Titel', language: 'Sprache', bottles: 'Liste für deine Flaschen', shopping_list: 'Einkaufsliste', favorites: 'Liste für Favoriten (leer: nur in diesem Browser)',
         recipes: 'Eigene Rezepte (Adresse einer JSON-Datei)', builtin: 'Mitgelieferte Rezepte zeigen', photos: 'Fotos laden (von images.unsplash.com)', transparent: 'Ohne eigenen Hintergrund', height: 'Höhe (z. B. 700px)' };
+      const S = (s) => (seitenSprache() === 'en' ? EN_TEXT.ui[s] || s : s);
       return {
-        schema: [{ name: 'title', selector: { text: {} } }, { name: 'bottles', required: true, selector: liste }, { name: 'shopping_list', selector: liste }, { name: 'favorites', selector: liste },
+        schema: [{ name: 'title', selector: { text: {} } }, { name: 'language', default: 'auto', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: S('Automatisch') }, { value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }] } } }, { name: 'bottles', required: true, selector: liste }, { name: 'shopping_list', selector: liste }, { name: 'favorites', selector: liste },
           { name: 'recipes', selector: { text: {} } }, { name: 'builtin', default: true, selector: { boolean: {} } }, { name: 'photos', default: true, selector: { boolean: {} } },
           { name: 'transparent', selector: { boolean: {} } }, { name: 'height', selector: { text: {} } }],
-        computeLabel: (s) => T[s.name] || s.name,
+        computeLabel: (s) => (T[s.name] ? S(T[s.name]) : s.name),
       };
     }
     getGridOptions() { return { columns: 'full', min_columns: 6 }; }
@@ -291,7 +308,8 @@
     set hass(hass) {
       const erst = !this._hass;
       this._hass = hass;
-      if (erst) { this._aufbauen(); this._laden(); }
+      const sp = this._sprache();
+      if (erst) { this._aufbauen(); this._lang = sp; this._laden(); } else if (sp !== this._lang) { this._lang = sp; this._schliessen(); this._laden(); }
       const ek = this.shadowRoot && this.shadowRoot.getElementById('ek'); if (ek && ek.textContent !== this._einkaufZahl()) ek.textContent = this._einkaufZahl();
       const fv = hass.states[this._cfg.favorites], fs = fv ? fv.last_updated : '';
       if (fs !== this._favStamp) { this._favStamp = fs; this._merk = this._merk || new Merk(this._cfg.favorites); this._merk.laden(hass).then(() => { this._render(); if (this._ovArt === 'detail') this._detail(this._ovId); }); }
@@ -325,6 +343,7 @@
       this._raster.addEventListener('click', (e) => { const k = e.target.closest('.karte'); if (k) this._detail(k.dataset.id); });
     }
     async _laden() {
+      LANG = this._lang || LANG;
       let l = this._cfg.builtin === false ? [] : REZEPTE.map((d) => Object.assign({}, d)); this._fehler = '';
       if (this._cfg.recipes) {
         try {
@@ -332,7 +351,7 @@
           if (!Array.isArray(eigen)) throw new Error('keine Liste');
           const da = new Set(eigen.map((d) => norm(d.n)));
           l = l.filter((d) => !da.has(norm(d.n))).concat(eigen.filter((d) => d && d.n && Array.isArray(d.ing)).map((d, i) => Object.assign({}, d, { id: String(d.id || 'x' + i) })));
-        } catch (e) { if (!l.length) this._fehler = 'Rezepte konnten nicht geladen werden: ' + this._cfg.recipes; else this._toast('Eigene Rezepte konnten nicht geladen werden'); }
+        } catch (e) { if (!l.length) this._fehler = L('Rezepte konnten nicht geladen werden: ') + this._cfg.recipes; else this._toast(L('Eigene Rezepte konnten nicht geladen werden')); }
       }
       this._drinks = l;
       this._drinks.sort((a, b) => a.n.localeCompare(b.n));
@@ -340,7 +359,7 @@
       this._drinks.forEach((d) => {
         d.z = d.ing.map(([n]) => kanon(n));
         d.dk = d.ing.map(([n, m]) => istDeko(d, n, m)); d.muss = d.z.filter((e, i) => !d.dk[i]);
-        d.q = norm([d.n].concat(d.ing.map(([n]) => n), d.z.map((e) => e.t)).join(' | '));
+        d.q = norm([d.n].concat(d.ing.map(([n]) => n), d.z.map((e) => (e.frei ? e.t : e.de + ' ' + e.en))).join(' | '));
         new Set(d.z.map((e) => e.t)).forEach((t) => { zaehl[t] = zaehl[t] || { n: t, c: 0 }; zaehl[t].c++; });
       });
       KATALOG.forEach((n) => { const t = kanon(n).t; if (!zaehl[t]) zaehl[t] = { n: t, c: 0 }; });
@@ -375,7 +394,7 @@
       const runde = () => {
         const g = {};
         offen.forEach((x) => { new Set(x.f.map(obst)).forEach((k) => { if (x.f.every((n) => deckt(k, n))) (g[k] = g[k] || []).push(x.d); }); });
-        return Object.keys(g).map((k) => ({ k, t: TITEL.get(k) || (g[k][0].z.find((e) => e.k === k) || { t: k }).t, d: g[k] })).sort((a, b) => b.d.length - a.d.length || a.t.localeCompare(b.t));
+        return Object.keys(g).map((k) => ({ k, t: (TITEL.get(k) || g[k][0].z.find((e) => e.k === k) || { t: k }).t, d: g[k] })).sort((a, b) => b.d.length - a.d.length || a.t.localeCompare(b.t));
       };
       const einzeln = runde(), paket = []; let stand = start;
       for (let i = 0; i < 5; i++) {
@@ -386,14 +405,15 @@
       return { start, paket, einzeln };
     }
     _kaufen() {
+      LANG = this._lang || LANG;
       const r = this._kaufRechnen(); this._ovArt = 'kauf';
       const wo = (l) => l.slice(0, 6).map((d) => d.n).join(', ') + (l.length > 6 ? ' …' : '');
       const im = new Set(r.paket.map((x) => x.k)), rest = r.einzeln.filter((x) => !im.has(x.k)).slice(0, 14);
-      const dlg = this._dialog('Was kaufen?', `<div class="inv">${r.paket.length ? `
-        <p class="bilanz">Jetzt kannst du <b>${r.start}</b> Cocktails mixen. Mit diesen ${r.paket.length} Sachen wären es <b>${r.paket[r.paket.length - 1].stand}</b>.</p>
-        ${r.paket.map((x, i) => `<div class="kaufzeile"><span class="nr">${i + 1}</span><div class="wt"><b>${esc(x.t)}</b><small>${esc(wo(x.d))}</small></div><span class="plus">+${x.d.length} → ${x.stand}</span><button class="knopf klein gold" data-kauf="${esc(x.t)}">＋ Einkaufsliste</button></div>`).join('')}
-        <div class="aktionen"><button class="knopf gold" data-paket="1">Alle ${r.paket.length} auf die Einkaufsliste</button></div>
-        ${rest.length ? `<h3>Lohnt sich auch</h3><div class="chips">${rest.map((x) => `<button class="chip" data-kauf="${esc(x.t)}">${esc(x.t)}<small>+${x.d.length}</small></button>`).join('')}</div>` : ''}` : '<div class="hinweis">Du hast schon alles, was die Rezepte brauchen.</div>'}</div>`);
+      const dlg = this._dialog(L('Was kaufen?'), `<div class="inv">${r.paket.length ? `
+        <p class="bilanz">${L('Jetzt kannst du <b>{0}</b> Cocktails mixen. Mit diesen {1} Sachen wären es <b>{2}</b>.', r.start, r.paket.length, r.paket[r.paket.length - 1].stand)}</p>
+        ${r.paket.map((x, i) => `<div class="kaufzeile"><span class="nr">${i + 1}</span><div class="wt"><b>${esc(x.t)}</b><small>${esc(wo(x.d))}</small></div><span class="plus">+${x.d.length} → ${x.stand}</span><button class="knopf klein gold" data-kauf="${esc(x.t)}">＋ ${L('Einkaufsliste')}</button></div>`).join('')}
+        <div class="aktionen"><button class="knopf gold" data-paket="1">${L('Alle {0} auf die Einkaufsliste', r.paket.length)}</button></div>
+        ${rest.length ? `<h3>${L('Lohnt sich auch')}</h3><div class="chips">${rest.map((x) => `<button class="chip" data-kauf="${esc(x.t)}">${esc(x.t)}<small>+${x.d.length}</small></button>`).join('')}</div>` : ''}` : `<div class="hinweis">${L('Du hast schon alles, was die Rezepte brauchen.')}</div>`}</div>`);
       dlg.querySelectorAll('[data-kauf]').forEach((b) => { b.onclick = () => this._einkaufen([b.dataset.kauf]); });
       const p = dlg.querySelector('[data-paket]'); if (p) p.onclick = () => this._einkaufen(r.paket.map((x) => x.t));
     }
@@ -401,7 +421,7 @@
       let l = this._liste().map((x) => x.d);
       if (this._tab !== 'kann' && this._tab !== 'fav') { const k = this._gefiltert().filter((d) => !this._fehlend(d).length); if (k.length) l = k; }
       if (l.length > 1) l = l.filter((d) => d.id !== this._ovId);
-      if (!l.length) { this._toast('Hier gibt es gerade nichts zum Überraschen'); return; }
+      if (!l.length) { this._toast(L('Hier gibt es gerade nichts zum Überraschen')); return; }
       this._detail(l[Math.floor(Math.random() * l.length)].id, true);
     }
     _passt(d, key) {
@@ -415,7 +435,7 @@
       if (!this._filter || !this._drinks) return;
       this._filter.innerHTML = BASEN.map(([k, t]) => {
         const n = k === 'alle' ? this._drinks.length : this._drinks.filter((d) => this._passt(d, k)).length;
-        return `<button class="fchip ${this._basis === k ? 'an' : ''}" data-b="${k}">${t}<span class="zahl">${n}</span></button>`;
+        return `<button class="fchip ${this._basis === k ? 'an' : ''}" data-b="${k}">${L(t)}<span class="zahl">${n}</span></button>`;
       }).join('');
       this._filter.querySelectorAll('.fchip').forEach((b) => b.onclick = () => {
         this._basis = b.dataset.b; const x = this._filter.scrollLeft; this._render(); this._filter.scrollLeft = x; this._raster.scrollTop = 0;
@@ -424,7 +444,7 @@
     _wert(id) { return this._merk ? this._merk.get(id) : { fav: false, note: 0 }; }
     async _merken(d, neu) {
       this._merk = this._merk || new Merk(this._cfg.favorites);
-      try { const p = this._merk.setzen(this._hass, d.id, d.n, neu); this._render(); this._detail(d.id, this._ueb); await p; } catch (e) { this._toast('Fehler beim Speichern'); }
+      try { const p = this._merk.setzen(this._hass, d.id, d.n, neu); this._render(); this._detail(d.id, this._ueb); await p; } catch (e) { this._toast(L('Fehler beim Speichern')); }
     }
     _liste() {
       const q = norm(this._suche);
@@ -438,6 +458,7 @@
       return l;
     }
     _render() {
+      LANG = this._lang || LANG;
       if (!this._kopf || !this._drinks) return;
       const basis = this._gefiltert();
       const alle = basis.map((d) => this._fehlend(d).length);
@@ -448,16 +469,16 @@
         this._kopf.innerHTML = `
           <div class="titel">${esc(this._cfg.title)}</div>
           <div class="tabs">
-            <button class="tab ${this._tab === 'kann' ? 'an' : ''}" data-t="kann">Kann ich mixen<span class="zahl">${nKann}</span></button>
-            <button class="tab ${this._tab === 'fast' ? 'an' : ''}" data-t="fast">Fehlt 1<span class="zahl">${nFast}</span></button>
-            <button class="tab ${this._tab === 'alle' ? 'an' : ''}" data-t="alle">Alle<span class="zahl">${basis.length}</span></button>
-            <button class="tab ${this._tab === 'fav' ? 'an' : ''}" data-t="fav" aria-label="Favoriten">♥<span class="zahl">${basis.filter((d) => { const w = this._wert(d.id); return w.fav || w.note; }).length}</span></button>
+            <button class="tab ${this._tab === 'kann' ? 'an' : ''}" data-t="kann">${L('Kann ich mixen')}<span class="zahl">${nKann}</span></button>
+            <button class="tab ${this._tab === 'fast' ? 'an' : ''}" data-t="fast">${L('Fehlt 1')}<span class="zahl">${nFast}</span></button>
+            <button class="tab ${this._tab === 'alle' ? 'an' : ''}" data-t="alle">${L('Alle')}<span class="zahl">${basis.length}</span></button>
+            <button class="tab ${this._tab === 'fav' ? 'an' : ''}" data-t="fav" aria-label="${L('Favoriten')}">♥<span class="zahl">${basis.filter((d) => { const w = this._wert(d.id); return w.fav || w.note; }).length}</span></button>
           </div>
-          <input class="suche" placeholder="Suchen …" value="${esc(this._suche)}">
-          <button class="knopf rundk" data-a="zufall" aria-label="Überrasch mich">${WUERFEL}</button>
-          <button class="knopf" data-a="kaufen">Was kaufen?</button>
-          <button class="knopf gold" data-a="inv">Meine Flaschen<span class="zahl">${(this._bestand || []).length}</span></button>
-          <button class="knopf" data-a="einkauf" aria-label="Einkaufsliste"><ha-icon icon="mdi:cart-outline" style="--mdc-icon-size:18px;vertical-align:-4px"></ha-icon><span class="zahl" id="ek">${this._einkaufZahl()}</span></button>`;
+          <input class="suche" placeholder="${L('Suchen …')}" value="${esc(this._suche)}">
+          <button class="knopf rundk" data-a="zufall" aria-label="${L('Überrasch mich')}">${WUERFEL}</button>
+          <button class="knopf" data-a="kaufen">${L('Was kaufen?')}</button>
+          <button class="knopf gold" data-a="inv">${L('Meine Flaschen')}<span class="zahl">${(this._bestand || []).length}</span></button>
+          <button class="knopf" data-a="einkauf" aria-label="${L('Einkaufsliste')}"><ha-icon icon="mdi:cart-outline" style="--mdc-icon-size:18px;vertical-align:-4px"></ha-icon><span class="zahl" id="ek">${this._einkaufZahl()}</span></button>`;
         this._kopf.querySelectorAll('.tab').forEach((b) => b.onclick = () => { this._tab = b.dataset.t; this._render(); this._raster.scrollTop = 0; });
         this._kopf.querySelector('[data-a=inv]').onclick = () => this._inventar();
         this._kopf.querySelector('[data-a=zufall]').onclick = () => this._zufall();
@@ -469,18 +490,19 @@
       this._rasterRender();
     }
     _rasterRender() {
+      LANG = this._lang || LANG;
       const l = this._liste();
       if (this._fehler) { this._raster.innerHTML = `<div class="hinweis">${esc(this._fehler)}</div>`; return; }
       if (this._hass && !this._hass.states[this._cfg.bottles] && this._tab !== 'alle') {
-        this._raster.innerHTML = `<div class="hinweis">Die Liste <b>${esc(this._cfg.bottles)}</b> gibt es noch nicht.<br>Lege sie in Home Assistant unter <b>To-do-Listen</b> an oder wähle in den Einstellungen der Karte eine andere.</div>`; return;
+        this._raster.innerHTML = `<div class="hinweis">${L('Die Liste <b>{0}</b> gibt es noch nicht.<br>Lege sie in Home Assistant unter <b>To-do-Listen</b> an oder wähle in den Einstellungen der Karte eine andere.', esc(this._cfg.bottles))}</div>`; return;
       }
       if (!l.length) {
         const leer = !(this._bestand || []).length;
         this._raster.innerHTML = `<div class="hinweis">${leer && this._tab !== 'alle'
-          ? 'Noch keine Flaschen eingetragen.<br>Tippe auf <b>Meine Flaschen</b> und füge hinzu, was du zu Hause hast.'
-          : this._tab === 'kann' ? 'Mit deinen Flaschen geht noch kein Cocktail ganz auf.<br>Schau unter <b>Fehlt 1</b>, was dir am wenigsten fehlt.'
-          : this._tab === 'fav' ? 'Noch keine Favoriten.<br>Öffne einen Cocktail und tippe auf das Herz oder die Sterne.'
-          : 'Nichts gefunden.'}</div>`;
+          ? L('Noch keine Flaschen eingetragen.<br>Tippe auf <b>Meine Flaschen</b> und füge hinzu, was du zu Hause hast.')
+          : this._tab === 'kann' ? L('Mit deinen Flaschen geht noch kein Cocktail ganz auf.<br>Schau unter <b>Fehlt 1</b>, was dir am wenigsten fehlt.')
+          : this._tab === 'fav' ? L('Noch keine Favoriten.<br>Öffne einen Cocktail und tippe auf das Herz oder die Sterne.')
+          : L('Nichts gefunden.')}</div>`;
         return;
       }
       this._raster.innerHTML = l.map(({ d, f }) => `
@@ -488,9 +510,9 @@
           <img loading="lazy" data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt="">
           <div class="verlauf"></div>
           ${MARKE(this._wert(d.id))}
-          ${f.length === 0 && this._tab !== 'kann' ? '<div class="marke">✓ Alles da</div>' : ''}
+          ${f.length === 0 && this._tab !== 'kann' ? '<div class="marke">✓ ' + L('Alles da') + '</div>' : ''}
           <div class="name">${esc(d.n)}</div>
-          <div class="info ${f.length === 1 ? 'fehlt' : 'leer'}">${f.length === 0 ? (this._ohne(d).length ? 'Ohne Deko: ' + esc(this._ohne(d).join(', ')) : d.alc === 'Non alcoholic' ? 'Alkoholfrei' : esc(d.z.filter((e) => e.k !== '*').map((e) => e.t).filter((t, i, a) => a.indexOf(t) === i).slice(0, 3).join(', '))) : 'Fehlt: ' + esc(f.join(', '))}</div>
+          <div class="info ${f.length === 1 ? 'fehlt' : 'leer'}">${f.length === 0 ? (this._ohne(d).length ? L('Ohne Deko: ') + esc(this._ohne(d).join(', ')) : d.alc === 'Non alcoholic' ? L('Alkoholfrei') : esc(d.z.filter((e) => e.k !== '*').map((e) => e.t).filter((t, i, a) => a.indexOf(t) === i).slice(0, 3).join(', '))) : L('Fehlt: ') + esc(f.join(', '))}</div>
         </div>`).join('');
     }
     _einkaufZahl() { const e = this._hass && this._hass.states[this._cfg.shopping_list]; return e && !isNaN(e.state) ? e.state : ''; }
@@ -503,6 +525,7 @@
       return this._ov.querySelector('.dialog');
     }
     _detail(id, ueb) {
+      LANG = this._lang || LANG;
       const d = (this._drinks || []).find((x) => x.id === id);
       if (!d) return;
       this._ovArt = 'detail'; this._ovId = id; this._ueb = !!ueb;
@@ -512,21 +535,21 @@
       const pTxt = (p) => p === 1 ? '1 Cocktail' : p + ' Cocktails';
       const zeilen = d.ing.map(([n, m], i) => {
         const e = kanon(n), hab = this._habK(e.k), dk = d.dk[i];
-        return `<div class="zutat"><span class="sym ${hab ? 'ok' : dk ? 'leer' : 'fehlt'}">${hab ? '✓' : dk ? '○' : '✗'}</span><span class="zn">${esc(e.t)}${dk ? ' <small class="leer">Deko, geht auch ohne</small>' : ''}</span>
+        return `<div class="zutat"><span class="sym ${hab ? 'ok' : dk ? 'leer' : 'fehlt'}">${hab ? '✓' : dk ? '○' : '✗'}</span><span class="zn">${esc(e.t)}${dk ? ` <small class="leer">${L('Deko, geht auch ohne')}</small>` : ''}</span>
           <span class="mass" data-m="${esc(m)}">${esc(menge(m, this._portionen))}</span>
-          ${hab ? '' : `<button class="knopf klein" data-hab="${esc(e.t)}">Hab ich</button><button class="knopf klein gold" data-kauf="${esc(e.t)}">＋ Einkaufsliste</button>`}</div>`;
+          ${hab ? '' : `<button class="knopf klein" data-hab="${esc(e.t)}">${L('Hab ich')}</button><button class="knopf klein gold" data-kauf="${esc(e.t)}">＋ ${L('Einkaufsliste')}</button>`}</div>`;
       }).join('');
-      const text = d.de || d.en || '';
+      const text = (LANG === 'en' ? d.en || d.de : d.de || d.en) || '';
       const dlg = this._dialog(esc(d.n), `<div class="dinhalt">
-        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([KATEGORIE[d.cat] || d.cat, d.alc === 'Non alcoholic' ? 'Alkoholfrei' : d.alc === 'Alcoholic' ? 'Mit Alkohol' : d.alc].filter(Boolean).join(' · '))}<br>Glas: ${esc(GLAS[norm(d.glas)] || d.glas)}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
+        <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc((LANG === 'en' ? EN_TEXT.glaeser : GLAS)[norm(d.glas)] || d.glas) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
           ${STERNE(w.note)}
-          <div class="portion"><div class="pl"><span>Menge</span><b id="pz">${pTxt(this._portionen)}</b></div>
-            <input type="range" id="pr" min="1" max="4" step="1" value="${this._portionen}" style="--f:${(this._portionen - 1) / 3 * 100}%" aria-label="Anzahl Cocktails">
+          <div class="portion"><div class="pl"><span>${L('Menge')}</span><b id="pz">${pTxt(this._portionen)}</b></div>
+            <input type="range" id="pr" min="1" max="4" step="1" value="${this._portionen}" style="--f:${(this._portionen - 1) / 3 * 100}%" aria-label="${L('Anzahl Cocktails')}">
             <div class="skala"><span>1</span><span>2</span><span>3</span><span>4</span></div></div></div>
-        <div class="drechts"><h3>Zutaten</h3>${zeilen}
-          ${f.length > 1 ? `<div class="aktionen"><button class="knopf gold" data-alle="1">Alle ${f.length} fehlenden auf die Einkaufsliste</button></div>` : ''}
-          <h3>Zubereitung</h3><div class="anleitung">${esc(text)}</div></div></div>`,
-        `${ueb ? `<button class="knopf" data-nochmal="1">${WUERFEL}<span>Nochmal</span></button>` : ''}<button class="herz" aria-label="Favorit">${HERZ(w.fav)}</button>`);
+        <div class="drechts"><h3>${L('Zutaten')}</h3>${zeilen}
+          ${f.length > 1 ? `<div class="aktionen"><button class="knopf gold" data-alle="1">${L('Alle {0} fehlenden auf die Einkaufsliste', f.length)}</button></div>` : ''}
+          <h3>${L('Zubereitung')}</h3><div class="anleitung">${esc(text)}</div></div></div>`,
+        `${ueb ? `<button class="knopf" data-nochmal="1">${WUERFEL}<span>${L('Nochmal')}</span></button>` : ''}<button class="herz" aria-label="${L('Favorit')}">${HERZ(w.fav)}</button>`);
       dlg.querySelector('.herz').onclick = () => this._merken(d, { fav: !w.fav });
       dlg.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => this._merken(d, { note: Number(b.dataset.st) === w.note ? 0 : Number(b.dataset.st) }); });
       const nm = dlg.querySelector('[data-nochmal]'); if (nm) nm.onclick = () => this._zufall();
@@ -547,31 +570,33 @@
       q = norm(q);
       if (!q) return frei.filter((z) => !this._hab(z.n)).slice(0, 60);
       const rang = (n) => { n = norm(n); if (n.startsWith(q)) return 0; if (n.split(/[\s\-\/]+/).some((w) => w.startsWith(q))) return 1; return n.includes(q) ? 2 : 9; };
-      return frei.map((z) => ({ z, r: rang(z.n) })).filter((x) => x.r < 9)
+      return frei.map((z) => { const e = kanon(z.n); return { z, r: e.frei ? rang(z.n) : Math.min(rang(e.de), rang(e.en)) }; }).filter((x) => x.r < 9)
         .sort((a, b) => a.r - b.r || b.z.c - a.z.c || a.z.n.localeCompare(b.z.n)).slice(0, 48).map((x) => x.z);
     }
     _invVorschlaege(dlg) {
+      LANG = this._lang || LANG;
       const q = (this._invQ || '').trim();
       const l = this._invTreffer(q);
       const exakt = q && (this._zutaten || []).concat((this._bestand || []).map((n) => ({ n: kanon(n).t }))).some((z) => norm(z.n) === norm(kanon(q).t));
-      dlg.querySelector('#vsh').textContent = q ? `Treffer für „${q}“ (${l.length})` : 'Häufige Zutaten – tippen zum Hinzufügen';
+      dlg.querySelector('#vsh').textContent = q ? L('Treffer für „{0}“ ({1})', q, l.length) : L('Häufige Zutaten – tippen zum Hinzufügen');
       const box = dlg.querySelector('#vs');
       box.innerHTML = (l.length ? l.map((z) => `<button class="chip" data-neu="${esc(z.n)}">${esc(z.n)}<small>${z.c}</small></button>`).join('')
-          : (q ? '' : '<span class="leer">Alles Wichtige ist schon da.</span>'))
-        + (q && !exakt ? `<button class="chip hab" data-neu="${esc(q)}">＋ „${esc(q)}“ hinzufügen</button>` : '');
+          : (q ? '' : `<span class="leer">${L('Alles Wichtige ist schon da.')}</span>`))
+        + (q && !exakt ? `<button class="chip hab" data-neu="${esc(q)}">＋ ${L('„{0}“ hinzufügen', esc(q))}</button>` : '');
       box.querySelectorAll('[data-neu]').forEach((b) => b.onclick = () => { this._invQ = ''; this._invFokus = false; this._hinzu(b.dataset.neu); });
     }
     _inventar() {
+      LANG = this._lang || LANG;
       this._ovArt = 'inv';
       const inv = this._bestand || [];
       const fokus = this._invFokus;
-      const dlg = this._dialog('Meine Flaschen', `<div class="inv">
-        <div class="eingabe"><input class="suche" id="neu" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Flasche oder Zutat suchen (z. B. Wodka, Limette) …"><button class="knopf gold" id="neuok">Hinzufügen</button></div>
+      const dlg = this._dialog(L('Meine Flaschen'), `<div class="inv">
+        <div class="eingabe"><input class="suche" id="neu" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${L('Flasche oder Zutat suchen (z. B. Wodka, Limette) …')}"><button class="knopf gold" id="neuok">${L('Hinzufügen')}</button></div>
         <h3 id="vsh"></h3>
         <div class="chips" id="vs"></div>
-        <h3>Zu Hause (${inv.length})</h3>
-        <div class="chips">${inv.length ? inv.map((n) => `<button class="chip hab" data-weg="${esc(n)}">${esc(kanon(n).t)}<span class="x">✕</span></button>`).join('') : '<span class="leer">Noch nichts eingetragen.</span>'}</div>
-        <div class="meta" style="margin-top:14px">Eis, Wasser, Zucker, Salz und Sodawasser gelten immer als vorhanden. „Limette“ zählt auch für Saft und Schale, „Rum“ auch für weißen und braunen Rum.</div>
+        <h3>${L('Zu Hause ({0})', inv.length)}</h3>
+        <div class="chips">${inv.length ? inv.map((n) => `<button class="chip hab" data-weg="${esc(n)}">${esc(kanon(n).t)}<span class="x">✕</span></button>`).join('') : `<span class="leer">${L('Noch nichts eingetragen.')}</span>`}</div>
+        <div class="meta" style="margin-top:14px">${L('Eis, Wasser, Zucker, Salz und Sodawasser gelten immer als vorhanden. „Limette“ zählt auch für Saft und Schale, „Rum“ auch für weißen und braunen Rum.')}</div>
       </div>`);
       const neu = dlg.querySelector('#neu');
       neu.value = this._invQ || '';
@@ -591,28 +616,31 @@
       dlg.querySelectorAll('[data-weg]').forEach((b) => b.onclick = () => this._weg(b.dataset.weg));
     }
     async _hinzu(name) {
+      LANG = this._lang || LANG;
       name = kanon(name).t;
       if ((this._bestand || []).some((n) => kanon(n).t === name)) return;
       this._bestand = (this._bestand || []).concat([name]);
       this._render(); if (this._ovArt === 'inv') this._inventar(); if (this._ovArt === 'detail') this._detail(this._ovId);
-      try { await this._hass.callService('todo', 'add_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast('Fehler beim Speichern'); }
+      try { await this._hass.callService('todo', 'add_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast(L('Fehler beim Speichern')); }
     }
     async _weg(name) {
+      LANG = this._lang || LANG;
       this._bestand = (this._bestand || []).filter((n) => n !== name);
       this._render(); if (this._ovArt === 'inv') this._inventar();
-      try { await this._hass.callService('todo', 'remove_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast('Fehler beim Entfernen'); }
+      try { await this._hass.callService('todo', 'remove_item', { item: name }, { entity_id: this._cfg.bottles }); } catch (e) { this._toast(L('Fehler beim Entfernen')); }
     }
     async _einkaufen(namen) {
+      LANG = this._lang || LANG;
       let vorhanden = [];
       try {
         const r = await this._hass.callWS({ type: 'todo/item/list', entity_id: this._cfg.shopping_list });
-        vorhanden = (r.items || []).filter((i) => i.status !== 'completed').map((i) => norm(i.summary).replace(/\s*\(\d[^)]*\)$/, ''));
+        vorhanden = (r.items || []).filter((i) => i.status !== 'completed').map((i) => norm(kanon(i.summary.replace(/\s*\(\d[^)]*\)$/, '')).t));
       } catch (e) { /* weiter */ }
       const neu = namen.filter((n) => !vorhanden.includes(norm(n)));
       for (const n of neu) {
-        try { await this._hass.callService('todo', 'add_item', { item: n }, { entity_id: this._cfg.shopping_list }); } catch (e) { this._toast('Fehler: Einkaufsliste'); return; }
+        try { await this._hass.callService('todo', 'add_item', { item: n }, { entity_id: this._cfg.shopping_list }); } catch (e) { this._toast(L('Fehler: Einkaufsliste')); return; }
       }
-      this._toast(neu.length ? `${neu.length === 1 ? neu[0] : neu.length + ' Zutaten'} auf die Einkaufsliste gesetzt` : 'Steht schon auf der Einkaufsliste');
+      this._toast(neu.length ? (neu.length === 1 ? L('{0} auf die Einkaufsliste gesetzt', neu[0]) : L('{0} Zutaten auf die Einkaufsliste gesetzt', neu.length)) : L('Steht schon auf der Einkaufsliste'));
     }
     _toast(t) {
       const el = this.shadowRoot.getElementById('toast');
@@ -622,6 +650,6 @@
   }
   if (!customElements.get('barkeeper-card')) customElements.define('barkeeper-card', BarkeeperCard);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: 'barkeeper-card', name: 'Barkeeper', description: 'Flaschen eintragen, passende Cocktails finden, Fehlendes auf die Einkaufsliste setzen', preview: false, documentationURL: 'https://github.com/caterashi/barkeeper-card' });
+  window.customCards.push({ type: 'barkeeper-card', name: 'Barkeeper', description: 'Enter your bottles, find the cocktails you can mix, add what is missing to your shopping list', preview: false, documentationURL: 'https://github.com/caterashi/barkeeper-card' });
   console.info(`%c BARKEEPER-CARD %c ${VERSION} `, 'background:#ffb84d;color:#1a1206', 'background:#1a1f2e;color:#fff');
 })();
