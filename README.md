@@ -8,7 +8,7 @@ A Home Assistant dashboard card for your home bar. Enter the bottles you own and
 
 ## Features
 
-- 538 built-in drinks with photo, ingredients, measures and instructions, 47 of them without alcohol
+- 670 built-in drinks with photo, ingredients, measures and instructions, 59 of them without alcohol
 - Tabs: *Can mix*, *1 missing*, *All*, favorites
 - Filter by spirit, search by name or ingredient, random pick
 - *What to buy?* works out which purchases unlock the most new cocktails
@@ -90,6 +90,6 @@ The file is a list. Only `n` and `ing` are required. A recipe with the same name
 ## Credits
 
 - Photos: [Unsplash](https://unsplash.com), loaded directly from there under the [Unsplash License](https://unsplash.com/license). They were matched by drink, glass and color and do not always show the exact drink.
-- Drink names and ingredient lists of 441 drinks come from [TheCocktailDB](https://www.thecocktaildb.com). The instructions were written for this card. The other 97 recipes were written for this card as well.
+- Drink names and ingredient lists of 441 drinks come from [TheCocktailDB](https://www.thecocktaildb.com). The instructions were written for this card. The other 229 recipes were written for this card as well.
 
 The code is under the [MIT License](LICENSE). Please drink responsibly.

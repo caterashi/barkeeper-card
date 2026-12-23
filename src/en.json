@@ -187,7 +187,11 @@
   "Triple Sec": "Triple sec",
   "Irish Whiskey": "Irish whiskey",
   "Weinbrand": "Brandy",
-  "Kirschen": "Cherries"
+  "Kirschen": "Cherries",
+  "Pimm's No. 1": "Pimm's No. 1",
+  "Enzianlikör (Suze)": "Gentian liqueur (Suze)",
+  "Licor 43": "Licor 43",
+  "Basilikum": "Basil"
  },
  "mengen": {
   "Saft von": "juice of",
@@ -272,7 +276,13 @@
   "doppelt": "double",
   "darüber": "on top",
   "gerieben": "grated",
-  "geröstet": "roasted"
+  "geröstet": "roasted",
+  "Scheiben": "slices",
+  "Kugel": "scoop",
+  "Zitrone": "lemon",
+  "Saft": "juice",
+  "Weizen": "wheat beer",
+  "Früchtetee": "fruit tea"
  },
  "glaeser": {
   "beer glass": "Beer glass",
