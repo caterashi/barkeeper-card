@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/caterashi/barkeeper-card/main/brand/icon.png" width="96" align="right" alt="">
+![Icon](https://raw.githubusercontent.com/caterashi/barkeeper-card/main/brand/icon.png)
 
 # Barkeeper Card
 
