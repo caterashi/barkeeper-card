@@ -727,7 +727,11 @@
       const t = kanon(n).t; await this._weg(n); if (this._ovArt === 'detail') this._detail(this._ovId, this._ueb);
       const neu = await this._einkaufen([t], true);
       this._toast(L('{0} ist leer und steht auf der Einkaufsliste', t), async () => {
-        if (neu && neu.length) this._hass.callService('todo', 'remove_item', { item: t }, { entity_id: this._cfg.shopping_list }).catch(() => {});
+        if (neu && neu.length) try {
+          // nur den offenen Eintrag, nicht einen gleichnamigen erledigten
+          const r = await this._hass.callWS({ type: 'todo/item/list', entity_id: this._cfg.shopping_list }), i = (r.items || []).find((x) => x.status !== 'completed' && x.summary === t);
+          if (i) await this._hass.callService('todo', 'remove_item', { item: i.uid }, { entity_id: this._cfg.shopping_list });
+        } catch (e) { /* bleibt auf der Liste */ }
         await this._hinzu(n);
       });
     }
