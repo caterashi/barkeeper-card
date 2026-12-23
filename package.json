@@ -1,0 +1,9 @@
+{
+  "name": "barkeeper-card",
+  "version": "1.0.0",
+  "description": "Home Assistant dashboard card: enter your bottles, find the cocktails you can mix",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "license": "MIT"
+}
