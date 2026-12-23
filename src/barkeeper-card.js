@@ -104,6 +104,7 @@
   const menge = (m, f) => wort(mengeDe(m, f));
   const mengeDe = (m, f) => {
     const s = (m || '').trim(); if (!s) return '';
+    const v = /^(Saft von|juice of|Juice of)\s+(\d.*)$/.exec(s); if (v) return v[1] + ' ' + mengeDe(v[2], f);
     const t = s.match(MRE);
     if (!t) return s;
     let a = wert(t[1]), b = t[2] ? wert(t[2]) : null, rest = t[3] || '';
@@ -122,6 +123,7 @@
   class Merk {
     constructor(liste) { this.liste = liste; this.m = {}; }
     get(id) { return this.m[id] || { fav: false, note: 0 }; }
+    _les(t) { try { return decodeURIComponent(t || ''); } catch (e) { return ''; } }
     async laden(hass) {
       if (!this.liste) {
         try { this.m = JSON.parse(localStorage.getItem(SPEICHER) || '{}') || {}; } catch (e) { /* Speicher gesperrt */ }
@@ -130,17 +132,17 @@
       try {
         const r = await hass.callWS({ type: 'todo/item/list', entity_id: this.liste }), m = {};
         (r.items || []).forEach((i) => {
-          const t = /^bar:([^;]+);fav=(\d);note=(\d)/.exec(i.description || '');
-          if (t) m[t[1]] = { uid: i.uid, fav: t[2] === '1', note: Number(t[3]) };
+          const t = /^bar:([^;]+);fav=(\d);note=(\d)(?:;txt=(\S*))?/.exec(i.description || '');
+          if (t) m[t[1]] = { uid: i.uid, fav: t[2] === '1', note: Number(t[3]), txt: this._les(t[4]) };
         });
         this.m = m;
       } catch (e) { /* Liste fehlt: bleibt leer */ }
     }
     async setzen(hass, id, name, neu) {
-      const alt = this.m[id], w = Object.assign({ fav: false, note: 0 }, alt, neu), leer = !w.fav && !w.note;
+      const alt = this.m[id], w = Object.assign({ fav: false, note: 0 }, alt, neu), leer = !w.fav && !w.note && !w.txt;
       if (leer) delete this.m[id]; else this.m[id] = w;
       if (!this.liste) { try { localStorage.setItem(SPEICHER, JSON.stringify(this.m)); } catch (e) { /* Speicher gesperrt */ } return; }
-      const ziel = { entity_id: this.liste }, description = `bar:${id};fav=${w.fav ? 1 : 0};note=${w.note}`;
+      const ziel = { entity_id: this.liste }, description = `bar:${id};fav=${w.fav ? 1 : 0};note=${w.note}${w.txt ? ';txt=' + encodeURIComponent(w.txt) : ''}`;
       if (leer) { if (alt && alt.uid) await hass.callService('todo', 'remove_item', { item: alt.uid }, ziel); return; }
       if (alt && alt.uid) await hass.callService('todo', 'update_item', { item: alt.uid, description }, ziel);
       else { await hass.callService('todo', 'add_item', { item: name, description }, ziel); await this.laden(hass); }
@@ -182,6 +184,7 @@
   .gtitel { flex:none; align-self:center; font-size:12.5px; opacity:.6; margin:0 2px 0 6px; } .fchip.klein2 { padding:5px 12px; font-size:13px; background:rgba(255,255,255,0.07); } .fchip:disabled { opacity:.35; }
   .fchip.klein2.an { background:rgba(100,210,255,0.22); border-color:rgba(100,210,255,0.7); }
   .ers { display:block; margin-top:3px; font-size:12.5px; color:#7ff0a0; } .paar { display:inline-flex; gap:6px; } .chip.nach { background:rgba(255,184,77,0.2); border-color:rgba(255,184,77,0.7); }
+  .toast.hoch { bottom:calc(122px + env(safe-area-inset-bottom, 0px)); }
   .toast button { margin-left:12px; border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; background:rgba(0,43,12,0.85); color:#fff; cursor:pointer; }
   .fchip.an { background: rgba(255,184,77,0.22); border-color: rgba(255,184,77,0.75); }
   .portion { margin-top:16px; padding:12px 14px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid transparent; }
@@ -247,7 +250,24 @@
   .kaufzeile small { display:block; font-size:13px; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kaufzeile .plus { flex:none; font-size:15px; font-weight:600; color:#7ff0a0; white-space:nowrap; }
   .bilanz { font-size:16px; line-height:1.5; margin:0 0 6px; } .bilanz b { color:#7ff0a0; }
-  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:30; background: rgba(48,209,88,0.95); color:#002b0c;
+  .los { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:18px; padding:15px 18px; font:inherit; font-size:17px; font-weight:600; background:#fff; color:#10141f; cursor:pointer; }
+  .notiz { margin-top:10px; font-size:14px; line-height:1.45; color:#ffcf8a; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .mix { position:fixed; inset:0; z-index:40; background:#0b101c; display:flex; flex-direction:column; gap:14px; box-sizing:border-box; padding:calc(22px + env(safe-area-inset-top, 0px)) 30px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .mix .oben { display:flex; align-items:center; gap:16px; } .mix .oben b { flex:1; min-width:0; font-size:20px; font-weight:500; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mix .nr { font-size:16px; opacity:.7; white-space:nowrap; }
+  .mix .zahler { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,0.1); border-radius:999px; padding:4px; font-size:16px; white-space:nowrap; } .mix .zahler button { width:44px; height:44px; border:0; border-radius:50%; background:rgba(255,255,255,0.12); color:#fff; font:inherit; font-size:22px; line-height:1; cursor:pointer; } .mix .zahler button:disabled { opacity:.3; } .mix .zahler span { min-width:78px; text-align:center; }
+  .mix .balken { flex:none; height:5px; border-radius:5px; background:rgba(255,255,255,0.13); overflow:hidden; } .mix .balken i { display:block; height:100%; border-radius:5px; background:#ffb84d; transition:width .3s; }
+  .mix .mitte { flex:1; min-height:0; overflow-y:auto; display:flex; -webkit-overflow-scrolling:touch; } .mix .mitte > div { margin:auto; width:100%; max-width:980px; text-align:center; }
+  .mix .gross { font-size:96px; font-weight:600; line-height:1.08; letter-spacing:-.01em; overflow-wrap:anywhere; } .mix .gross.wort { font-size:68px; } .mix .was { font-size:44px; font-weight:500; line-height:1.2; margin-top:8px; }
+  .mix .wohin { font-size:24px; line-height:1.4; opacity:.72; margin-top:14px; } .mix .satz { font-size:var(--sg, 40px); line-height:1.35; } .mix .rat { font-size:19px; line-height:1.4; color:#7ff0a0; margin-top:18px; } .mix .rat.tipp { color:#ffcf8a; }
+  .mix .teile { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:24px; } .mix .teile span { background:rgba(255,255,255,0.10); border-radius:999px; padding:10px 18px; font-size:21px; } .mix .teile b { color:#ffcf8a; font-weight:600; margin-right:7px; } .mix .teile .weg { opacity:.55; }
+  .mix .uhr { margin-top:28px; border:0; border-radius:999px; padding:18px 34px; min-width:280px; font:inherit; font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; background:rgba(255,184,77,0.2); color:#ffcf8a; cursor:pointer; } .mix .uhr.an { background:#ffb84d; color:#2b1a00; } .mix .uhr.aus { background:rgba(48,209,88,0.9); color:#002b0c; }
+  .mix .unten { display:grid; grid-template-columns:1fr 2fr; gap:14px; } .mix .unten button { height:76px; border:0; border-radius:24px; font:inherit; font-size:23px; font-weight:600; background:rgba(255,255,255,0.13); color:#fff; cursor:pointer; } .mix .unten button.w { background:#fff; color:#10141f; } .mix .unten button:disabled { opacity:.35; }
+  .mix .sterne { justify-content:center; margin:18px 0 0; } .mix .sterne button { font-size:46px; padding:8px; } .mix textarea { display:block; width:100%; max-width:620px; margin:20px auto 0; box-sizing:border-box; border:0; border-radius:18px; background:rgba(255,255,255,0.1); color:#fff; font:inherit; font-size:18px; line-height:1.4; padding:14px 18px; resize:none; outline:none; }
+  .mix .leerz { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:12px; } .mix .leerz button { border:0; border-radius:999px; padding:11px 18px; font:inherit; font-size:17px; background:rgba(255,255,255,0.11); color:#fff; cursor:pointer; } .mix .leerz button:disabled { background:rgba(48,209,88,0.2); color:#7ff0a0; } .mix .frage { margin-top:26px; font-size:18px; opacity:.7; }
+  @media (max-width:700px), (max-height:560px) { .mix { padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); } .mix .oben { gap:8px; flex-wrap:wrap; } .mix .oben b { font-size:17px; } .mix .nr { order:5; flex-basis:100%; font-size:14px; } .mix .zahler span { min-width:64px; font-size:14px; } .mix .zahler button { width:40px; height:40px; }
+    .mix .gross { font-size:62px; } .mix .gross.wort { font-size:42px; } .mix .was { font-size:28px; } .mix .wohin { font-size:18px; } .mix .satz { font-size:min(var(--sg, 40px), 25px); } .mix .teile span { font-size:16px; padding:8px 14px; } .mix .rat { font-size:16px; } .mix .uhr { font-size:21px; padding:15px 24px; min-width:220px; margin-top:20px; } .mix .unten button { height:62px; font-size:19px; border-radius:20px; } .mix .sterne button { font-size:38px; padding:6px; } }
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:50; background: rgba(48,209,88,0.95); color:#002b0c;
     padding:10px 18px; border-radius:999px; font-weight:600; font-size:14px; }
   `;
 
@@ -316,6 +336,112 @@
     drpepper: ['cola|'], rootbeer: ['cola|'], mountaindew: ['zitronenlimo|'], pinklemonade: ['zitronenlimo|'], zitronenlimo: ['pinklemonade|'], limettenlimo: ['zitronenlimo|'], grapefruitlimo: ['zitronenlimo|mit etwas Grapefruitsaft'], tonic: ['bitterlemon|süßer'], bitterlemon: ['tonic|mit etwas Zitrone'], russchian: ['tonic|'], gingerbeer: ['gingerale|milder'], gingerale: ['gingerbeer|schärfer'], cider: ['apfelsaft|ohne Alkohol'], stout: ['bier|leichter'], 'wein/rose': ['wein/weiss|'],
     cranberrysaft: ['granatapfelsaft|', 'kirschsaft|'], granatapfelsaft: ['cranberrysaft|', 'kirschsaft|'], kirschsaft: ['cranberrysaft|'], grapefruitsaft: ['orange/saft|süßer'], maracujasaft: ['ananas/saft|', 'orange/saft|'], pfirsichnektar: ['marillennektar|', 'orange/saft|'], marillennektar: ['pfirsichnektar|', 'orange/saft|'], fruchtsaft: ['orange/saft|', 'ananas/saft|'], fruchtpunsch: ['cranberrysaft|', 'ananas/saft|'], 'ananas/saft': ['orange/saft|weniger süß'], 'orange/saft': ['ananas/saft|süßer'], 'blutorange': ['orange|'],
     honig: ['agavendicksaft|', 'ahornsirup|'], agavendicksaft: ['honig|'], ahornsirup: ['honig|'], sahne: ['milch|weniger cremig', 'kokosmilch|schmeckt nach Kokos'], milch: ['sahne|mit Wasser verdünnt'], kokoscreme: ['kokosmilch|mit Zucker'], kokosmilch: ['kokoscreme|süßer'], orangenbitter: ['angostura|würziger'], angostura: ['orangenbitter|', 'peychaud|'], peychaud: ['angostura|'], pfirsichbitter: ['angostura|'], eistee: ['tee|gekühlt'], heisseschokolade: ['kakao|mit heißer Milch'] };
+  // ---- Schritt für Schritt: aus Zutaten und Zubereitung einzelne Schritte machen. Nur Sätze, die ganz verstanden werden,
+  // werden zerlegt; alle anderen bleiben wörtlich stehen und zeigen dazu die Mengen der genannten Zutaten.
+  const W_SATZ = /(?<=[a-zäöüß\d)”“"]{2}[.!])\s+(?=[A-ZÄÖÜ\d])/;
+  const W_VOK = LANG === 'en'
+    ? /^(a|an|the|of|in|into|on|over|to|up|with|and|then|first|again|without|fill|filled|add|pour|put|top|stir|stirred|briefly|gently|slowly|carefully|once|everything|until|cold|well|chilled|pre|ice|fresh|crushed|cubes|lots|plenty|shake|shaken|hard|vigorously|shortly|dry|strain|mixing|glass|glasses|highball|collins|old|fashioned|cocktail|martini|wine|margarita|sour|hurricane|champagne|flute|coupe|nick|nora|tumbler|tall|large|small|big|shot|copper|mug|balloon|beer|blend|blender|smooth|creamy|serving|strong|starter|fine|sieve|through|splash|dash|some|bit|top|then|finally|both|all|ingredients|remaining|other|together|it|build)$/
+    : /^(ein|eine|einen|einem|der|die|das|den|dem|in|ins|im|auf|mit|und|dann|erst|zuerst|noch|einmal|ohne|viel|frisches|frischem|eis|crushed|füllen|hineingeben|hinein|geben|gießen|dazu|dazugeben|dazugießen|darübergießen|auffüllen|aufgießen|umrühren|rühren|verrühren|kurz|langsam|vorsichtig|vorsichtig|gut|ruhig|kräftig|sehr|kalt|kalte|kalten|kaltem|kalter|eiskaltem|eiskalten|gekühltes|gekühlter|gekühlte|vorgekühltes|vorgekühlte|vorgekühlten|shaken|shake|dry|abseihen|rührglas|glas|longdrinkglas|highballglas|collinsglas|cocktailglas|martiniglas|weinglas|margaritaglas|sourglas|hurricane|sektflöte|tumbler|coupe|schale|nick|nora|shotglas|bierglas|kupferbecher|ballonglas|hohes|großes|kleines|mixer|glatt|mixen|cremig|beide|beides|alle|alles|zutaten|übrigen|restlichen|andere|durchrühren|hineinseihen|toppen|durch|feines|sieb|zum|schluss|boden|unten|oben|nach|vom|her|von|starken|leicht|sofort|dazu|gefülltes|coupeglas|einfach|zusammen|hineingießen|schuss|etwas|zügig|anschließend)$/;
+  const W_SYN = [[/^(whisky|bourbon|rye|scotch|southerncomfort)/, 'whiskey whisky'], [/^zitronenlimo|^pinklemonade/, 'limonade zitronenlimonade lemonade soda sprite'], [/^cola/, 'cola coke'], [/^wein\//, 'wein wine rotwein weißwein'], [/^sekt|^champagner|^prosecco/, 'champagner champagne prosecco sekt'], [/^bier|^stout/, 'bier beer'], [/bitter$|^angostura|^peychaud/, 'bitter bitters'],
+    [/^zitrone(\/|$)/, 'zitronensaft zitrone lemon'], [/^limette(\/|$)/, 'limettensaft limette lime'], [/^orange\/saft/, 'orangensaft orange'], [/^kaffeelikoer|^kahlua/, 'kaffeelikör kahlúa kahlua'], [/^irishcream/, 'baileys'], [/^schokosirup/, 'schokosirup schokoladensirup'], [/^kakaolikoer/, 'schokolikör schokoladenlikör cacao'], [/^sahne/, 'sahne schlagsahne cream'], [/^tonic/, 'tonic'], [/^overproof/, 'rum'], [/^vanille/, 'vanille vanilla'], [/^ei$|^ei\//, 'ei eier eigelb eigelbe egg eggs'],
+    [/^wermut/, 'wermut vermouth'], [/^rum/, 'rum'], [/^tequila/, 'tequila'], [/^weinbrand/, 'brandy weinbrand cognac'], [/^minze/, 'minze mint'], [/^tee|^eistee/, 'tee tea'], [/^kaffee$/, 'kaffee coffee espresso']];
+  const W_MEHR = [[/^irishcream|baileys/, 'irish cream'], [/^kaffeelikoer|kahlua/, 'coffee liqueur;kaffeelikör'], [/maraschino liqueur/, 'maraschino'], [/^chartreuse|chartreuse$/, 'chartreuse'], [/green chartreuse/, 'chartreuse green'], [/yellow chartreuse/, 'chartreuse yellow'], [/malibu/, 'coconut rum;kokosrum'], [/^limecordial/, 'lime juice cordial'], [/sarsaparilla/, 'root beer;sarsaparille'], [/^holundersirup/, 'elderflower syrup;sirup;syrup'], [/^tee$/, 'apfeltee;apple tea'], [/^johannisbeerwodka|kurant/, 'wodka;vodka'], [/^cassissirup|blackcurrant cordial/, 'blackcurrant syrup'],
+    [/corona|^lager$/, 'bier;beer'], [/^bacardilimon/, 'rum'], [/^goldschl|hot damn/, 'cinnamon liqueur;zimtlikör'], [/^angostura|angostura/, 'angostura'], [/gelatin|jello/, 'gelatinepulver;gelatin powder'], [/^stout/, 'guinness'], [/cocoa powder/, 'kakao;cocoa'], [/everclear|grain alcohol/, 'alkohol;alcohol;schnaps;schnapps'], [/sherbet/, 'sorbet;zitronensorbet'], [/crown royal/, 'whisky'], [/champagne|prosecco/, 'champagner;prosecco'], [/passion fruit juice/, 'passionsfruchtsaft'], [/^beer$/, 'weizenbier;wheat beer'], [/lemon-lime soda|sprite|7-up/, 'limonade']];
+  const W_NAMEN = { 'soda water': 'soda', 'sugar syrup': 'syrup', 'powdered sugar': 'sugar', 'brown sugar': 'sugar', zuckersirup: 'sirup syrup zuckersirup', sodawasser: 'soda sodawasser', staubzucker: 'zucker sugar', 'brauner zucker': 'zucker sugar', eiweiß: 'eiweiß' };
+  const wStamm = (x) => x.replace(/’/g, "'").replace(/ies$/, 'y').replace(/(en|er|es|em|e|n|s)$/, (m, _, i) => (i >= 3 ? '' : m));
+  const wWorte = (s) => [...norm(s).replace(/lemon-lime/g, 'lemon_lime').matchAll(/[\p{L}\d'’_]+/gu)].map((m) => ({ w: m[0], s: wStamm(m[0]), a: m.index, e: m.index + m[0].length }));
+  const HINWEIS = LANG === 'en' ? /^(very strong|careful:|caution|makes |enough for|classically|classic |traditionally|goes well|nice with|good with|nice garnish|pretty garnish|if you like|optional|best |the drink is|drink slowly|originally|serve (well )?(chilled|cold)|serve immediately|also good|very spicy|do not |don't |no ice|in bars|in the original|the original|tastes|layering|without vodka)/i
+    : /^(sehr stark|vorsicht\b|ergibt|reicht für|klassisch|dazu passt|gut dazu|gut gekühlt servieren|kalt servieren|schön dazu|schöne deko|nach wunsch|nach belieben|je nach|optional|am besten|partymenge|eine norw|langsam trinken|original|der klassische|der drink|auch gut|sofort servieren|sehr scharf|nicht |kein eis|in bars|im original|schmeckt|schichten ist|den drink nicht|traditionell|ohne wodka|dazu ein)/i;
+  const W_GARN = LANG === 'en' ? /^(garnish|sprinkle|dust|decorate)\b/i : /^mit (?!.*(verrühren|auffüllen|aufgießen|toppen|mixen|shaken)).*(garnieren|bestreuen|bestäuben|servieren)[.!]?$/i;
+  // Nennungen der Zutaten im Text, von links nach rechts: { i: Zutat, a, e }
+  const nennungen = (d, saetze) => {
+    const F = d.ing.map(([n], i) => {
+      const z = d.z[i], l = [z.t, n, z.en || ''].filter(Boolean).flatMap((x) => [x, x.replace(/\s*\([^)]*\)/g, ''), x.replace(/^(fresh|heavy|light|frischer?) /i, '')]).map((x) => wWorte(x).map((y) => y.s)).filter((x) => x.length);
+      W_MEHR.forEach(([r, t]) => { if (r.test(z.k || '') || r.test(norm(n))) t.split(';').forEach((x) => l.push(wWorte(x).map((y) => y.s))); });
+      const syn = ((W_SYN.find(([r]) => r.test(z.k || '')) || [])[1] || '').split(' ').concat((W_NAMEN[norm(z.t)] || '').split(' '), l.length ? [l[0][l[0].length - 1]] : []).filter(Boolean).map((x) => [wStamm(x)]);
+      return { l, syn };
+    });
+    const eis = (i) => /^(ice|ice cubes|crushed ice|cubed ice|eis|eiswürfel)$/i.test(d.ing[i][0].trim()), da = new Set();
+    const erg = saetze.map((s) => ({ w: HINWEIS.test(s) && !/auffüll|abseih|strain|top up/i.test(s) ? [] : wWorte(s), m: [] }));
+    const suche = (form, i) => {
+      for (const s of erg) for (let k = 0; k + form.length <= s.w.length; k++) {
+        if (form.some((f, j) => s.w[k + j].z !== undefined || s.w[k + j].s !== f)) continue;
+        form.forEach((_, j) => { s.w[k + j].z = i; }); s.m.push({ i, a: s.w[k].a, e: s.w[k + form.length - 1].e }); da.add(i); return true;
+      }
+      return false;
+    };
+    const paare = F.flatMap((f, i) => (eis(i) ? [] : f.l.map((x) => [x, i]))).sort((a, b) => b[0].length - a[0].length);
+    for (const [x, i] of paare) if (!da.has(i)) suche(x, i);
+    // Kurzformen nur, wenn sie zu genau einer noch nicht genannten Zutat passen
+    F.forEach((f, i) => { if (da.has(i) || eis(i)) return; for (const x of f.syn) if (!F.some((g, j) => j !== i && !eis(j) && !da.has(j) && g.syn.some((y) => y[0] === x[0]))) if (suche(x, i)) break; });
+    // Zusammensetzungen wie Orangenscheibe, Limettenspalte, Gurkenscheiben
+    F.forEach((f, i) => { if (da.has(i) || eis(i) || !f.l.length || f.l[0].length > 1) return; const st = f.l[0][0]; if (st.length < 4) return;
+      for (const x of erg) { const w = x.w.find((y) => y.z === undefined && y.w.startsWith(st) && /(scheiben?|spalten?|zweige?|zesten?|stücke?|würfel)$/.test(y.w)); if (w) { w.z = i; x.m.push({ i, a: w.a, e: w.e }); da.add(i); break; } } });
+    // weitere Nennungen derselben Zutat
+    for (const [x, i] of paare) while (suche(x, i));
+    erg.forEach((s) => s.m.sort((a, b) => a.a - b.a));
+    // Glasrand mit Zitrone anfeuchten: das ist nicht der abgemessene Saft
+    erg.forEach((s, k) => { if (/rand|\brim\b/i.test(saetze[k])) s.m = s.m.filter((x) => !/\/saft/.test(d.z[x.i].k || '')); });
+    // Garnitur nennt die Deko-Zutat, nicht den Saft gleichen Namens
+    erg.forEach((s, k) => { s.garn = W_GARN.test(saetze[k].trim()); if (s.garn) s.m.forEach((x) => { if (d.dk[x.i]) return; const j = d.z.findIndex((z, q) => d.dk[q] && z.k.split('/')[0] === d.z[x.i].k.split('/')[0]); if (j >= 0) x.i = j; }); });
+    return { erg, da, eis };
+  };
+  const schritte = (d) => {
+    const en = LANG === 'en', text = ((en ? d.en || d.de : d.de || d.en) || '').trim().replace(/([a-zäöüß]{3,})- und ([a-zäöüß]{3,}?)(saft|likör|sirup)/gi, '$1$3 und $2$3'), saetze = (text ? text.split(W_SATZ) : []).flatMap((x) => {
+      // "... und mit Orange garnieren" ist ein eigener Schritt
+      const m = en ? /^(.{12,}?)(?:, then|,? and|,)\s+((?:garnish|sprinkle|dust) (?:with|the)(?:(?! top )[^,])*)$/i.exec(x) : /^(.{12,}?)(?:, dann|,| und)\s+(mit (?:(?!auffüllen|toppen|servieren und)[^,])*(?:garnieren|bestreuen|bestäuben)\.?)$/i.exec(x);
+      return m ? [m[1] + '.', m[2][0].toUpperCase() + m[2].slice(1)] : [x];
+    });
+    const { erg, da, eis } = nennungen(d, saetze), l = [], tipps = [], benutzt = new Set(), low = norm(text);
+    const zut = (i, k, extra) => { if (eis(i)) return; const neu = !benutzt.has(i); benutzt.add(i); l.push(Object.assign({ art: 'zutat', i, k, neu }, extra)); };
+    const frei = () => d.ing.map((_, i) => i).filter((i) => !eis(i) && !d.dk[i] && !benutzt.has(i) && !erg.some((s) => !s.garn && s.m.some((m) => m.i === i)));
+    const ziel = (s) => { const m = en ? /\b(?:strain|pour)(?: through a fine (?:sieve|strainer))? (into .*?|over .*?)(?=[,.;]| and |$)/i.exec(s) : /\b(in (?:ein|eine|einen|das|kleine|vorgekühlte)\b.*?)(?: abseihen| füllen| gießen)/i.exec(s.replace(/^.*?(shaken|rühren|mixen),? (und )?(?=in )/i, '')); return m && !/^into it$/i.test(m[1]) ? m[1][0].toUpperCase() + m[1].slice(1) : ''; };
+    saetze.forEach((satz, nr) => {
+      const s = erg[nr], sl = norm(satz), m = s.m;
+      if (HINWEIS.test(satz) && !/auffüll|abseih|strain|top up/.test(sl)) { tipps.push(satz); return; }
+      if (s.w.length <= 12 && m.length && s.garn && !/ and (stir|top|serve)| over ice/.test(sl)) { const a = m.map((x) => x.i); a.forEach((i) => benutzt.add(i)); l.push({ art: 'deko', z: [...new Set(a)], k: satz }); return; }
+      // Schichten
+      if (/^(langsam über einen löffelrücken|slowly layer|layer)/.test(sl) && /:/.test(sl) && m.length === d.ing.filter((_, i) => !eis(i) && !d.dk[i]).length) { m.forEach((x, k) => zut(x.i, k ? L('Langsam über einen Löffelrücken darauf') : L('Zuerst ins Glas'))); return; }
+      let rest = sl.replace(/, damit es schön schaumig wird|, to get a good foam|, (so|until) it (gets|is|turns) (nice and )?(foamy|frothy)|\(dry shake\)| to equal parts| zu gleichen teilen/g, '');
+      const alles = en ? /\b(everything|all (of )?(the )?((other|remaining) )?ingredients|both( of them| ingredients)|(the )?(other|remaining) ingredients|the ingredients)\b/.test(rest) : /\b(alles|beides|(alle|beide|die) (übrigen |restlichen )?zutaten)\b/.test(rest);
+      const erstShake = !m.length && !benutzt.size && /^(erst ohne eis|shake hard first|shake first|first shake)/.test(sl);
+      let aus = null; const ausM = /(bis auf|außer|except( for)?)( die| der| dem| den| das| the)? /.exec(sl); if (ausM) { aus = m.find((x) => x.a >= ausM.index && x.a - ausM.index - ausM[0].length < 8); rest = rest.replace(/(bis auf|außer|except( for)?)( die| der| dem| den| das| the)?( garnitur| limonade| garnish)?/, ' '); }
+      const mm = m.filter((x) => x !== aus), wort1 = s.w.filter((w) => w.z === undefined && rest.includes(w.w));
+      const flag = (r) => r.test(rest), shake = flag(/\bshak(e|en|ing)\b/), ruehr = flag(en ? /mixing glass|stir.*until cold|until cold/ : /rührglas|kalt rühren/), mix = flag(en ? /blend/ : /mixer|mixen/), seih = flag(en ? /strain|fine sieve/ : /abseihen|hineinseihen|feines sieb/);
+      const auf = rest.search(en ? /top (it )?up|top with/ : /auffüllen|aufgießen/), um = rest.search(en ? /\bstir\b/ : /umrühren|verrühren|durchrühren/);
+      const gruppe = mm.map((x) => x.i).concat(alles || erstShake ? frei() : []);
+      const klar = !wort1.some((w) => !W_VOK.test(w.w)) && !/\d/.test(sl.replace(/no\. 1|licor 43|151/g, '')) && (gruppe.length || seih || (nr && /^(kurz |gently |briefly )?(umrühren|stir)( briefly| gently)?\.?$/.test(sl)) || (en ? /^fill an? [a-z ]*(glass|mug) with (crushed )?ice\.?$/ : /^(ein(en)? )?\S+ mit (crushed )?eis füllen\.?$/).test(sl)) && !(alles && !gruppe.length)
+        && !gruppe.some((i, k) => gruppe.indexOf(i) !== k) && (shake || ruehr || mix || seih || auf >= 0 || um >= 0 || flag(/\b(eis|ice)\b/) || flag(en ? /\b(add|pour)\b/ : /geben|gießen/));
+      if (!klar) {
+        const z = [...new Set(m.filter((x) => x !== aus).map((x) => x.i).concat(alles ? frei() : []))], neu = z.filter((i) => !benutzt.has(i)); z.forEach((i) => benutzt.add(i));
+        const min = /(\d+|einer|eine|a|one)(?: (?:bis|to) \d+)? minut/.exec(sl);
+        l.push({ art: 'satz', z, neu, k: satz, uhr: shake ? (min ? (Number(min[1]) || 1) * 60 : 15) : 0 }); return;
+      }
+      const inGlas = !(shake || ruehr || mix), wo = shake ? L('In den Shaker') : ruehr ? L('Ins Rührglas') : mix ? L('In den Mixer') : L('Ins Glas');
+      // Auffüller: Zutaten beim Verb "auffüllen"
+      const oben = new Set(); if (auf >= 0) { const p = sl.search(en ? /top (it )?up|top with/ : /auffüllen|aufgießen/); let von, bis; if (en) { von = p; const q = sl.slice(p).search(/(,| and) add /); bis = q < 0 ? sl.length : p + q; } else { bis = p; von = sl.lastIndexOf('mit ', p); } mm.forEach((x) => { if (x.a >= von && x.a < bis) oben.add(x.i); }); }
+      if (inGlas && !seih && flag(en ? /\bice\b(?!-)/ : /\beis\b/)) l.push({ art: 'eis', crushed: flag(/crushed/) });
+      gruppe.filter((i) => !oben.has(i)).forEach((i) => zut(i, wo));
+      if (shake) { const doppelt = /ohne( eis)?\b.*mit eis|without( ice)?\b.*with ice/.test(rest); if (doppelt) l.push({ art: 'shake', dry: true, uhr: 15 }); l.push({ art: 'shake', uhr: 15, nochmal: doppelt }); }
+      if (ruehr) l.push({ art: 'ruehren', uhr: 30 });
+      if (mix) { l.push({ art: 'mixen', uhr: 30, eis: flag(/\b(eis|ice)\b/) }); if (!seih) l.push({ art: 'giessen', k: ziel(satz) }); }
+      if (seih) l.push({ art: 'seihen', k: ziel(satz) });
+      const ruehrVor = um >= 0 && !ruehr && auf >= 0 && um < auf, langsam = flag(/langsam|slowly|vorsichtig|carefully/);
+      if (ruehrVor) l.push({ art: 'um' });
+      gruppe.filter((i) => oben.has(i)).forEach((i) => zut(i, langsam ? L('Langsam auffüllen') : L('Damit auffüllen')));
+      if (um >= 0 && !ruehr && !ruehrVor) l.push({ art: 'um' });
+    });
+    const abs = l.find((x) => x.art === 'seihen');
+    if (abs && !/eis|ice|heiß|hot|shot|kleine|small/i.test(abs.k) && /cocktail|martini|sour|margarita|flöte|flute|coupe|nick|glas$|glass$/i.test(abs.k) && !/hohes|tall|große|large|longdrink|highball|collins|tumbler|old.fashioned|hurricane/i.test(abs.k)) l.unshift({ art: 'kuehlen' });
+    const dekoUeb = d.ing.map((_, i) => i).filter((i) => d.dk[i] && !eis(i) && !benutzt.has(i)); if (dekoUeb.length && l.length) l.push({ art: 'deko', z: dekoUeb, k: '' });
+    let offen = d.ing.map((_, i) => i).filter((i) => !eis(i) && !d.dk[i] && !benutzt.has(i));
+    // Sammelbegriffe ("beide Liköre", "alle drei Whiskeys"): gibt es nur einen Satz dafür, gehören die übrigen Zutaten dorthin
+    const sam = l.filter((x) => x.art === 'satz' && (en ? /\b(both|all|two|three|four|five|spirits|juices|spices|liqueurs|equal|syrups)\b/i : /\b(beide[sn]?|allem?|alle|zwei|drei|vier|fünf|spirituosen|säfte|gewürze|sirupe)\b/i).test(x.k));
+    if (offen.length && sam.length === 1) { sam[0].z = sam[0].z.concat(offen); sam[0].neu = sam[0].neu.concat(offen); offen = []; }
+    if (offen.length || !l.length) l.unshift({ art: 'bereit', z: d.ing.map((_, i) => i).filter((i) => !eis(i)) });
+    if (tipps.length) { const t = tipps.filter((x) => /^(ergibt|reicht für|makes|enough)/i.test(x)), u = tipps.filter((x) => !t.includes(x)); if (t.length) l[0].tipp = t.join(' '); if (u.length) l[l.length - 1].tipp = [l.length === 1 ? l[0].tipp : '', ...u].filter(Boolean).join(' '); }
+    return l;
+  };
   // Hinweis an fremde Dashboards; wer das Ereignis abbricht, übernimmt die Aktion selbst
   const melden = (card, action) => window.dispatchEvent(new CustomEvent('barkeeper-card', { cancelable: true, detail: { card, action } }));
   const KARTEN = new Set();
@@ -583,7 +709,7 @@
         </div>`).join('');
     }
     _einkaufZahl() { const e = this._hass && this._hass.states[this._cfg.shopping_list]; return e && !isNaN(e.state) ? e.state : ''; }
-    _schliessen() { melden(this, 'close'); this._wahl = null; this._invQ = ''; this._invFokus = false; this._ovArt = null; this._ov.innerHTML = ''; }
+    _schliessen() { this._mixEnde(); melden(this, 'close'); this._wahl = null; this._invQ = ''; this._invFokus = false; this._ovArt = null; this._ov.innerHTML = ''; }
     _dialog(titel, inhalt, extra) {
       melden(this, 'open');
       this._ov.innerHTML = `<div class="overlay"><div class="dialog"><div class="dkopf"><h2>${titel}</h2>${extra || ''}<button class="zu">✕</button></div>${inhalt}</div></div>`;
@@ -609,14 +735,15 @@
       const text = (LANG === 'en' ? d.en || d.de : d.de || d.en) || '';
       const dlg = this._dialog(esc(d.n), `<div class="dinhalt">
         <div class="dbild"><img data-bild="${esc(d.id)}" src="${esc(bild(d, this._cfg.photos))}" alt=""><div class="meta">${esc([L(KATEGORIE[d.cat] || d.cat), d.alc === 'Non alcoholic' ? L('Alkoholfrei') : d.alc === 'Alcoholic' ? L('Mit Alkohol') : d.alc].filter(Boolean).join(' · '))}<br>${d.glas ? L('Glas: ') + esc(GLAS[norm(d.glas)] || d.glas) : ''}${d.vol ? `<br>${L('Etwa {0} % Vol.', d.vol)} · ${L(STAERKE(d.vol))}` : ''}${d.ges.size ? '<br>' + esc(GESCHMACK.filter(([k]) => d.ges.has(k) && k !== 'leicht' && k !== 'stark').map(([, t]) => L(t)).join(', ')) : ''}${d.iba ? '<br>IBA: ' + esc(d.iba) : ''}</div>
-          ${STERNE(w.note)}
+          ${STERNE(w.note)}${w.txt ? `<div class="notiz">${esc(w.txt)}</div>` : ''}
           <div class="portion"><div class="pl"><span>${L('Menge')}</span><b id="pz">${pTxt(this._portionen)}</b></div>
             <input type="range" id="pr" min="1" max="4" step="1" value="${this._portionen}" style="--f:${(this._portionen - 1) / 3 * 100}%" aria-label="${L('Anzahl Cocktails')}">
             <div class="skala"><span>1</span><span>2</span><span>3</span><span>4</span></div></div></div>
-        <div class="drechts"><h3>${L('Zutaten')}</h3>${zeilen}
+        <div class="drechts">${text ? `<button class="los" data-mix="1">${L('Schritt für Schritt mixen')}</button>` : ''}<h3>${L('Zutaten')}</h3>${zeilen}
           ${f.length > 1 ? `<div class="aktionen"><button class="knopf gold" data-alle="1">${L('Alle {0} fehlenden auf die Einkaufsliste', f.length)}</button></div>` : ''}
           <h3>${L('Zubereitung')}</h3><div class="anleitung">${esc(text)}</div></div></div>`,
         `${ueb ? `<button class="knopf" data-nochmal="1">${WUERFEL}<span>${L('Nochmal')}</span></button>` : ''}<button class="herz" aria-label="${L('Favorit')}">${HERZ(w.fav)}</button>`);
+      const mx = dlg.querySelector('[data-mix]'); if (mx) mx.onclick = () => this._mixen(d);
       dlg.querySelector('.herz').onclick = () => this._merken(d, { fav: !w.fav });
       dlg.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => this._merken(d, { note: Number(b.dataset.st) === w.note ? 0 : Number(b.dataset.st) }); });
       const nm = dlg.querySelector('[data-nochmal]'); if (nm) nm.onclick = () => this._zufall();
@@ -630,6 +757,88 @@
         this._portionen = parseInt(pr.value, 10) || 1;
         dlg.querySelector('#pz').textContent = pTxt(this._portionen);
         dlg.querySelectorAll('.mass[data-m]').forEach((el) => { el.textContent = menge(el.dataset.m, this._portionen); });
+      };
+    }
+    // ---- Schritt für Schritt mixen: ein Schritt pro Seite, Mengen für 1 bis 4 Drinks, Bildschirm bleibt an
+    _wach() {
+      this._mixEnde();
+      const an = async () => { try { if (navigator.wakeLock && !document.hidden) { const w = await navigator.wakeLock.request('screen'); if (this._ovArt === 'mix') this._wl = w; else w.release(); } } catch (e) { /* nicht verfügbar */ } };
+      an(); this._wv = () => { if (!document.hidden) an(); }; document.addEventListener('visibilitychange', this._wv);
+      // Bildschirmschoner, die auf Bewegung achten, nicht starten lassen
+      this._wt = setInterval(() => window.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })), 10000);
+    }
+    _mixEnde() {
+      clearInterval(this._wt); this._wt = null; clearInterval(this._mu); this._mu = null;
+      if (this._wv) { document.removeEventListener('visibilitychange', this._wv); this._wv = null; }
+      if (this._wl) { this._wl.release().catch(() => {}); this._wl = null; }
+    }
+    _ton(nurWecken) {
+      try {
+        this._ac = this._ac || new (window.AudioContext || window.webkitAudioContext)(); this._ac.resume(); if (nurWecken) return;
+        [0, 0.25, 0.5].forEach((t) => { const o = this._ac.createOscillator(), g = this._ac.createGain(), a = this._ac.currentTime + t; o.frequency.value = 880; g.gain.setValueAtTime(0.25, a); g.gain.exponentialRampToValueAtTime(0.001, a + 0.2); o.connect(g); g.connect(this._ac.destination); o.start(a); o.stop(a + 0.22); });
+      } catch (e) { /* kein Ton möglich */ }
+    }
+    async _merkenStill(d, neu) {
+      this._merk = this._merk || new Merk(this._cfg.favorites);
+      // nacheinander, damit Sterne und Notiz im selben Eintrag landen
+      try { const m = this._merk; await (this._mk = (this._mk || Promise.resolve()).catch(() => {}).then(() => m.setzen(this._hass, d.id, d.n, neu))); this._render(); } catch (e) { this._toast(L('Fehler beim Speichern')); }
+    }
+    _mixSeite(d, x, l) {
+      const p = this._portionen || 1, name = (i) => esc(d.z[i].t), mass = (i) => esc(/^\s*\d\/\d\s*$/.test(d.ing[i][1] || '') && volVon(d.ing[i][0]) ? menge(d.ing[i][1], 1) + ' ' + L('Glas') : menge(d.ing[i][1], p));
+      const rat = (i) => { const e = d.z[i]; if (this._habK(e.k)) return ''; if (d.dk[i]) return L('Deko, geht auch ohne'); const r = this._ersatz(d, e); return r ? L('Geht auch mit: {0}', esc(r.t)) + (r.h ? ' – ' + esc(r.h) : '') : ''; };
+      const teile = (z, neu) => (z.length ? `<div class="teile">${z.map((i) => `<span>${mass(i) && (!neu || neu.includes(i)) ? `<b>${mass(i)}</b>` : ''}${name(i)}</span>`).join('')}</div>` : '');
+      const raete = (z) => { const r = z.map((i) => [i, rat(i)]).filter((y) => y[1]); return r.length ? `<div class="rat">${r.map(([i, t]) => (z.length > 1 ? name(i) + ': ' : '') + t).join('<br>')}</div>` : ''; };
+      const kopf = (g, k) => `<div class="gross wort">${g}</div>${k ? `<div class="wohin">${k}</div>` : ''}`;
+      const runden = p > 2 ? ' ' + L('Bei {0} Drinks in zwei Runden.', p) : '';
+      const uhr = x.uhr ? `<button class="uhr" data-uhr="${x.uhr}"></button>` : '';
+      let h = '';
+      if (x.art === 'zutat') { const m = x.neu ? mass(x.i) : ''; h = (m ? `<div class="gross ${m.length > 12 ? 'wort' : ''}">${m}</div><div class="was">${name(x.i)}</div>` : `<div class="gross wort">${name(x.i)}</div>`) + `<div class="wohin">${esc(x.k)}</div>` + raete([x.i]); }
+      else if (x.art === 'satz') h = `<div class="satz" style="--sg:${x.k.length > 170 ? 30 : x.k.length > 90 ? 36 : 44}px">${esc(x.k)}</div>` + teile(x.z, x.neu) + raete(x.z) + (x.uhr ? runden && `<div class="wohin">${runden}</div>` : '') + uhr;
+      else if (x.art === 'bereit') h = kopf(L('Bereitlegen')) + teile(x.z) + raete(x.z);
+      else if (x.art === 'kuehlen') h = kopf(p > 1 ? L('{0} Gläser kühlen', p) : L('Glas kühlen'), L('Mit Eis füllen und stehen lassen, bis der Drink fertig ist'));
+      else if (x.art === 'eis') h = kopf(x.crushed ? L('Crushed Ice') : L('Eis'), p > 1 ? L('In {0} Gläser füllen', p) : L('Ins Glas füllen'));
+      else if (x.art === 'shake') h = kopf(x.dry ? L('Ohne Eis shaken') : x.nochmal ? L('Mit Eis shaken') : L('Shaken'), (x.dry ? L('Erst ohne Eis kräftig schütteln, damit es schaumig wird.') : L('Eis in den Shaker geben und kräftig schütteln.')) + runden) + uhr;
+      else if (x.art === 'ruehren') h = kopf(L('Kalt rühren'), L('Eis ins Rührglas geben und ruhig rühren')) + uhr;
+      else if (x.art === 'mixen') h = kopf(L('Im Mixer mixen'), x.eis ? L('Eis dazugeben und mixen, bis alles glatt ist') : L('Mixen, bis alles glatt ist')) + uhr;
+      else if (x.art === 'um') h = kopf(L('Umrühren'), L('Kurz und sanft'));
+      else if (x.art === 'deko') { const t = [...new Set(x.z)]; h = kopf(L('Garnieren'), x.k ? esc(x.k) : '') + teile(t, t.filter((i) => d.dk[i])) + raete(t); }
+      else if (x.art === 'seihen' || x.art === 'giessen') h = kopf(x.art === 'seihen' ? L('Abseihen') : L('Eingießen'), [esc(x.k) || (x.art === 'seihen' ? L('Durch ein Sieb ins Glas') : L('Ins Glas')), p > 1 ? L('Gleichmäßig auf {0} Gläser verteilen', p) : '', l[0].art === 'kuehlen' ? L('Vorher das Eis aus dem Glas nehmen') : ''].filter(Boolean).join('<br>'));
+      return h + (x.tipp ? `<div class="rat tipp">${esc(x.tipp)}</div>` : '');
+    }
+    _mixen(d) {
+      const l = schritte(d), n = l.length; if (!n) return;
+      let i = this._mixSt && this._mixSt.id === d.id ? Math.min(this._mixSt.i, n) : 0;
+      if (this._portionId !== d.id) { this._portionId = d.id; this._portionen = 1; }
+      this._ovArt = 'mix'; this._ovId = d.id; this._wach(); this._ton(true);
+      const notiz = () => { const t = this._ov.querySelector('textarea'); if (!t) return; const v = t.value.trim(); if (v !== (this._wert(d.id).txt || '')) this._merkenStill(d, { txt: v }); };
+      const zeig = () => {
+        clearInterval(this._mu); this._mu = null; this._mixSt = { id: d.id, i };
+        const ende = i === n, x = l[i], p = this._portionen || 1, w = this._wert(d.id);
+        const flaschen = ende ? d.ing.map((_, k) => k).filter((k) => d.z[k].k !== '*' && !d.dk[k] && this._habK(d.z[k].k)).map((k) => d.z[k].t).filter((t, k, a) => a.indexOf(t) === k) : [];
+        this._ov.innerHTML = `<div class="mix"><div class="oben"><b>${esc(d.n)}</b><span class="nr">${ende ? '' : L('Schritt {0} von {1}', i + 1, n)}</span>
+            ${ende ? '' : `<div class="zahler" role="group" aria-label="${L('Anzahl Cocktails')}"><button data-p="-1" aria-label="${L('Weniger')}" ${p <= 1 ? 'disabled' : ''}>−</button><span>${p > 1 ? L('{0} Drinks', p) : L('1 Drink')}</span><button data-p="1" aria-label="${L('Mehr')}" ${p >= 4 ? 'disabled' : ''}>+</button></div>`}<button class="zu" aria-label="${L('Mixen beenden')}">✕</button></div>
+          <div class="balken"><i style="width:${(i / n * 100).toFixed(1)}%"></i></div>
+          <div class="mitte"><div aria-live="polite">${ende ? `<div class="gross wort">${L('Prost!')}</div>${STERNE(w.note)}<textarea rows="2" maxlength="300" aria-label="${L('Notiz')}" placeholder="${L('Notiz fürs nächste Mal, z. B. weniger Zucker')}">${esc(w.txt || '')}</textarea>${flaschen.length ? `<div class="frage">${L('Ist etwas leer geworden?')}</div><div class="leerz">${flaschen.map((t) => `<button data-l="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}` : this._mixSeite(d, x, l)}</div></div>
+          <div class="unten"><button data-r="-1" ${i ? '' : 'disabled'}>${L('Zurück')}</button><button class="w" data-r="1">${ende ? L('Fertig') : L('Weiter')}</button></div></div>`;
+        const q = (s) => this._ov.querySelector(s), alle = (s, f) => this._ov.querySelectorAll(s).forEach(f);
+        q('.zu').onclick = () => { notiz(); this._mixEnde(); this._detail(d.id); };
+        alle('[data-r]', (b) => { b.onclick = () => { notiz(); i += Number(b.dataset.r); if (i > n) { this._mixSt = null; this._schliessen(); return; } zeig(); }; });
+        alle('[data-p]', (b) => { b.onclick = () => { this._portionen = Math.min(4, Math.max(1, p + Number(b.dataset.p))); zeig(); }; });
+        alle('[data-st]', (b) => { b.onclick = () => { const v = Number(b.dataset.st), neu = v === this._wert(d.id).note ? 0 : v; this._merkenStill(d, { note: neu }); alle('[data-st]', (c) => c.classList.toggle('an', Number(c.dataset.st) <= neu)); }; });
+        alle('[data-l]', (b) => { b.onclick = () => { b.disabled = true; this._leer(b.dataset.l); }; });
+        const u = q('.uhr'); if (u) this._mixUhr(u);
+      };
+      zeig();
+    }
+    _mixUhr(u) {
+      const sek = Number(u.dataset.uhr), txt = (s) => (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : L('{0} Sekunden', s));
+      const ruhe = () => { clearInterval(this._mu); this._mu = null; u.className = 'uhr'; u.textContent = '▶ ' + txt(sek); };
+      ruhe();
+      u.onclick = () => {
+        if (this._mu) { ruhe(); return; }
+        this._ton(true); const bis = Date.now() + sek * 1000; u.className = 'uhr an'; u.setAttribute('aria-live', 'off');
+        const tick = () => { const r = Math.ceil((bis - Date.now()) / 1000); if (r > 0) { u.textContent = txt(r); return; } clearInterval(this._mu); this._mu = null; this._ton(); u.className = 'uhr aus'; u.textContent = '✓ ' + L('Fertig'); };
+        this._mu = setInterval(tick, 200); tick();
       };
     }
     _invTreffer(q) {
@@ -724,14 +933,14 @@
     }
     _toast(t, zurueck) {
       const el = this.shadowRoot.getElementById('toast');
-      el.innerHTML = `<div class="toast">${esc(t)}${zurueck ? `<button>${L('Rückgängig')}</button>` : ''}</div>`;
+      el.innerHTML = `<div class="toast ${this._ovArt === 'mix' ? 'hoch' : ''}">${esc(t)}${zurueck ? `<button>${L('Rückgängig')}</button>` : ''}</div>`;
       if (zurueck) el.querySelector('button').onclick = () => { el.innerHTML = ''; zurueck(); };
       clearTimeout(this._tt); this._tt = setTimeout(() => { el.innerHTML = ''; }, zurueck ? 6000 : 2600);
     }
   }
   // Für andere Karten und Skripte: Zutaten erkennen, Gekauftes in die Flaschenliste übernehmen
   window.barkeeperCard = {
-    version: VERSION, cards: KARTEN, kanon, deckt,
+    version: VERSION, cards: KARTEN, kanon, deckt, schritte,
     async gekauft(hass, name, liste) {
       const e = kanon(name); if (e.frei || e.k === '*') return null;
       const r = await hass.callWS({ type: 'todo/item/list', entity_id: liste });

@@ -21,7 +21,8 @@ A Home Assistant dashboard card for your home bar. Enter the bottles you own and
 - Missing ingredients go to your shopping list with one tap
 - Garnish never blocks a cocktail
 - Scale a recipe from 1 to 4 drinks
-- Favorites and star ratings
+- Step-by-step mixing: one large step at a time with the measure, a timer for shaking and stirring, and the screen stays on where the browser allows it
+- Favorites, star ratings and your own notes
 - Add your own recipes from a JSON file
 
 ## Installation
@@ -58,7 +59,7 @@ shopping_list: todo.shopping_list
 | --- | --- | --- |
 | `bottles` | `todo.bar` | To-do list that holds your bottles |
 | `shopping_list` | `todo.shopping_list` | List for missing ingredients |
-| `favorites` | – | To-do list for favorites and ratings, shared by all devices. Without it they stay in the browser |
+| `favorites` | – | To-do list for favorites, ratings and notes, shared by all devices. Without it they stay in the browser |
 | `recipes` | – | URL of a JSON file with your own recipes, e.g. `/local/my-cocktails.json` |
 | `builtin` | `true` | Show the built-in recipes |
 | `photos` | `true` | Load photos from images.unsplash.com. With `false`, or offline, the card draws the glass itself |
