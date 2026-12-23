@@ -4,7 +4,7 @@ A Home Assistant dashboard card for your home bar. Enter the bottles you own and
 
 > The interface and the recipes are in **German**.
 
-![Barkeeper Card](docs/bar.png)
+![Barkeeper Card](docs/bar.jpg)
 
 ## Features
 
