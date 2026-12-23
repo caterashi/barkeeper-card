@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/caterashi/barkeeper-card/main/brand/icon.png" width="96" align="right" alt="">
+
 # Barkeeper Card
 
 A Home Assistant dashboard card for your home bar. Enter the bottles you own and it shows which cocktails you can mix right now, which ones are missing a single ingredient, and what to buy next.
