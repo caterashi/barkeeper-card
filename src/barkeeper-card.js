@@ -630,7 +630,6 @@
     _filterAuf(auf) {
       if (auf) {
         const s = this.shadowRoot.activeElement; if (s && s.classList.contains('suche')) { s.blur(); this._render(); }
-        const y = this._kopf.offsetTop + this._kopf.offsetHeight + 8; this._fpanel.style.top = y + 'px'; this._fpanel.style.maxHeight = Math.max(180, this._wrap.clientHeight - y - 10) + 'px';
       }
       this._fpanel.hidden = this._fdecke.hidden = !auf; window[auf ? 'addEventListener' : 'removeEventListener']('keydown', this._fesc); this._filterKnopf();
     }
@@ -639,6 +638,7 @@
       const w = [...BASEN.filter(([b, , t]) => t && b === this._basis), ...GESCHMACK.filter(([g]) => this._gs && this._gs.has(g))].map(([, t]) => L(t));
       k.classList.toggle('an', w.length > 0); k.setAttribute('aria-expanded', String(!this._fpanel.hidden));
       k.innerHTML = `<ha-icon icon="mdi:tune-variant" style="--mdc-icon-size:18px;vertical-align:-4px;margin-right:6px"></ha-icon><span class="ftext">${w.length === 1 ? w[0] : L('Filter')}</span>${w.length > 1 ? `<span class="zahl">${w.length}</span>` : ''}`;
+      if (!this._fpanel.hidden) { const y = this._kopf.offsetTop + this._kopf.offsetHeight + 8; this._fpanel.style.top = y + 'px'; this._fpanel.style.maxHeight = Math.max(180, this._raster.parentNode.clientHeight - y - 10) + 'px'; }
     }
     _filterRender() {
       if (!this._filter || !this._drinks) return;
