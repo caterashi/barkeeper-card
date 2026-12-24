@@ -178,11 +178,16 @@
   .knopf.gold { background: rgba(255,184,77,0.18); border-color: rgba(255,184,77,0.6); }
   .suche { flex:1; min-width:120px; background: rgba(255,255,255,0.11); border:1px solid transparent; border-radius:999px;
     color:#fff; padding:9px 16px; font: inherit; font-size:14px; outline:none; }
-  .filter { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; padding:8px 2px; margin:-8px 0; flex:none; -webkit-overflow-scrolling: touch; scrollbar-width:none; }
-  .filter::-webkit-scrollbar { display:none; }
+  .wrap { position:relative; }
+  .fdecke { position:fixed; inset:0; z-index:8; } .fpanel { position:absolute; z-index:9; right:20px; width:min(680px, calc(100% - 40px)); box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;
+    border-radius:24px; background:#1a2233; box-shadow:0 18px 50px rgba(0,0,0,0.55); animation:fauf .16s ease-out; } .fdecke[hidden], .fpanel[hidden] { display:none; }
+  @keyframes fauf { from { opacity:0; transform:translateY(-8px); } }
+  .finhalt { overflow-y:auto; overscroll-behavior:contain; padding:16px 18px 6px; -webkit-overflow-scrolling:touch; }
+  .filter { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .ffuss { display:flex; justify-content:flex-end; gap:10px; padding:10px 18px 16px; }
+  .knopf[data-a=filter].an { background:rgba(255,184,77,0.22); border-color:rgba(255,184,77,0.75); } .ftext { display:inline-block; max-width:130px; overflow:hidden; text-overflow:ellipsis; vertical-align:bottom; }
   .fchip { flex:none; border:1px solid transparent; background:rgba(255,255,255,0.11); color:#fff; border-radius:999px; padding:7px 14px; font:inherit; font-size:13.5px; cursor:pointer; white-space:nowrap; }
-  .gtitel { flex:none; align-self:center; font-size:12.5px; opacity:.6; margin:0 2px 0 6px; } .fchip.klein2 { padding:5px 12px; font-size:13px; background:rgba(255,255,255,0.07); } .fchip:disabled { opacity:.35; }
-  .fchip.klein2.an { background:rgba(100,210,255,0.22); border-color:rgba(100,210,255,0.7); }
+  .gtitel { font-size:13px; opacity:.65; margin:0 2px 8px; } .fchip:disabled { opacity:.35; }
   .ers { display:block; margin-top:3px; font-size:12.5px; color:#7ff0a0; } .paar { display:inline-flex; gap:6px; } .chip.nach { background:rgba(255,184,77,0.2); border-color:rgba(255,184,77,0.7); }
   .toast.hoch { bottom:calc(122px + env(safe-area-inset-bottom, 0px)); }
   .toast button { margin-left:12px; border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:13px; background:rgba(0,43,12,0.85); color:#fff; cursor:pointer; }
@@ -207,9 +212,10 @@
   .marke { position:absolute; top:8px; right:8px; background: rgba(48,209,88,0.9); color:#002b0c; font-size:11px; font-weight:700;
     border-radius:999px; padding:3px 8px; }
   .wrap.klar { background:none; }
+  @media (max-width: 1280px) { .kopf { gap:8px; } .tabs { gap:6px; } .tab, .knopf { padding:9px 13px; } .suche { min-width:100px; } }
   @media (max-width: 1000px) { .kopf { flex-wrap:wrap; } .suche { order:5; flex-basis:100%; } .eingabe .suche { order:0; flex-basis:auto; } }
   @media (max-width: 700px) {
-    .wrap { padding:10px; } .kopf { padding:10px; gap:8px; border-radius:20px; } .tabs { order:4; flex-basis:100%; overflow-x:auto; scrollbar-width:none; }
+    .wrap { padding:10px; } .fpanel { right:10px; width:calc(100% - 20px); } .kopf { padding:10px; gap:8px; border-radius:20px; } .tabs { order:4; flex-basis:100%; overflow-x:auto; scrollbar-width:none; }
     .tab, .knopf { padding:9px 12px; } .overlay { padding:8px; } .dialog { max-height:calc(100vh - 16px); border-radius:20px; }
     .dinhalt { flex-direction:column; padding:14px; } .dbild { width:100%; position:static; } .dbild img { width:100%; height:240px; }
     .dkopf h2 { font-size:20px; } .zutat { flex-wrap:wrap; }
@@ -492,11 +498,16 @@
     }
     _aufbauen() {
       this.attachShadow({ mode: 'open' });
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="kopf glass"></div><div class="filter swiper"></div><div class="filter geschm swiper"></div><div class="raster"></div></div><div id="ov" class="swiper"></div><div id="toast"></div>`;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="kopf glass"></div><div class="raster"></div><div class="fdecke swiper" hidden></div><div class="fpanel swiper" hidden><div class="finhalt"><div class="gtitel">${L('Zutat')}</div><div class="filter"></div><div class="gtitel">${L('Geschmack')}</div><div class="filter geschm"></div></div><div class="ffuss"><button class="knopf" data-f="weg">${L('Zurücksetzen')}</button><button class="knopf gold" data-f="zu"></button></div></div></div><div id="ov" class="swiper"></div><div id="toast"></div>`;
       this._kopf = this.shadowRoot.querySelector('.kopf');
       this._wrap = this.shadowRoot.querySelector('.wrap'); this._stil();
       this._raster = this.shadowRoot.querySelector('.raster');
       this._filter = this.shadowRoot.querySelector('.filter'); this._geschm = this.shadowRoot.querySelector('.geschm');
+      this._fpanel = this.shadowRoot.querySelector('.fpanel'); this._fdecke = this.shadowRoot.querySelector('.fdecke');
+      this._fdecke.onclick = () => this._filterAuf(false);
+      this._fpanel.querySelector('[data-f=zu]').onclick = () => this._filterAuf(false);
+      this._fpanel.querySelector('[data-f=weg]').onclick = () => { this._basis = 'alle'; if (this._gs) this._gs.clear(); this._render(); this._raster.scrollTop = 0; };
+      this._fesc = (e) => { if (e.key === 'Escape') this._filterAuf(false); };
       const mass = () => {
         const w = this._raster.clientWidth - 4; if (w <= 0) return;
         const sp = Math.max(2, Math.floor((w + 12) / 162));
@@ -616,24 +627,36 @@
     }
     _schmeckt(d, ohne) { return [...(this._gs || [])].every((g) => g === ohne || d.ges.has(g)); }
     _gefiltert() { return (this._drinks || []).filter((d) => this._passt(d, this._basis) && this._schmeckt(d)); }
+    _filterAuf(auf) {
+      if (auf) {
+        const s = this.shadowRoot.activeElement; if (s && s.classList.contains('suche')) { s.blur(); this._render(); }
+        const y = this._kopf.offsetTop + this._kopf.offsetHeight + 8; this._fpanel.style.top = y + 'px'; this._fpanel.style.maxHeight = Math.max(180, this._wrap.clientHeight - y - 10) + 'px';
+      }
+      this._fpanel.hidden = this._fdecke.hidden = !auf; window[auf ? 'addEventListener' : 'removeEventListener']('keydown', this._fesc); this._filterKnopf();
+    }
+    _filterKnopf() {
+      const k = this._kopf.querySelector('[data-a=filter]'); if (!k) return;
+      const w = [...BASEN.filter(([b, , t]) => t && b === this._basis), ...GESCHMACK.filter(([g]) => this._gs && this._gs.has(g))].map(([, t]) => L(t));
+      k.classList.toggle('an', w.length > 0); k.setAttribute('aria-expanded', String(!this._fpanel.hidden));
+      k.innerHTML = `<ha-icon icon="mdi:tune-variant" style="--mdc-icon-size:18px;vertical-align:-4px;margin-right:6px"></ha-icon><span class="ftext">${w.length === 1 ? w[0] : L('Filter')}</span>${w.length > 1 ? `<span class="zahl">${w.length}</span>` : ''}`;
+    }
     _filterRender() {
       if (!this._filter || !this._drinks) return;
       this._filter.innerHTML = BASEN.map(([k, t]) => {
         const n = this._drinks.filter((d) => this._passt(d, k) && this._schmeckt(d)).length;
         return `<button class="fchip ${this._basis === k ? 'an' : ''}" data-b="${k}">${L(t)}<span class="zahl">${n}</span></button>`;
       }).join('');
-      this._geschm.innerHTML = `<span class="gtitel">${L('Geschmack')}</span>` + GESCHMACK.map(([k, t]) => {
+      this._geschm.innerHTML = GESCHMACK.map(([k, t]) => {
         const an = this._gs && this._gs.has(k), n = this._drinks.filter((d) => this._passt(d, this._basis) && this._schmeckt(d) && d.ges.has(k)).length;
-        return `<button class="fchip klein2 ${an ? 'an' : ''}" data-g="${k}" ${n || an ? '' : 'disabled'}>${L(t)}<span class="zahl">${n}</span></button>`;
-      }).join('') + (this._gs && this._gs.size ? `<button class="fchip klein2" data-g="">✕ ${L('Zurücksetzen')}</button>` : '');
+        return `<button class="fchip ${an ? 'an' : ''}" data-g="${k}" ${n || an ? '' : 'disabled'}>${L(t)}<span class="zahl">${n}</span></button>`;
+      }).join('');
       this._geschm.querySelectorAll('.fchip').forEach((b) => b.onclick = () => {
         const g = b.dataset.g; this._gs = this._gs || new Set();
-        if (!g) this._gs.clear(); else if (this._gs.has(g)) this._gs.delete(g); else { this._gs.add(g); if (g === 'leicht') this._gs.delete('stark'); if (g === 'stark') this._gs.delete('leicht'); }
-        const x = this._geschm.scrollLeft; this._render(); this._geschm.scrollLeft = x; this._raster.scrollTop = 0;
+        if (this._gs.has(g)) this._gs.delete(g); else { this._gs.add(g); if (g === 'leicht') this._gs.delete('stark'); if (g === 'stark') this._gs.delete('leicht'); }
+        this._render(); this._raster.scrollTop = 0;
       });
-      this._filter.querySelectorAll('.fchip').forEach((b) => b.onclick = () => {
-        this._basis = b.dataset.b; const x = this._filter.scrollLeft; this._render(); this._filter.scrollLeft = x; this._raster.scrollTop = 0;
-      });
+      this._filter.querySelectorAll('.fchip').forEach((b) => b.onclick = () => { this._basis = this._basis === b.dataset.b ? 'alle' : b.dataset.b; this._render(); this._raster.scrollTop = 0; });
+      this._fpanel.querySelector('[data-f=weg]').hidden = this._basis === 'alle' && !(this._gs && this._gs.size);
     }
     _wert(id) { return this._merk ? this._merk.get(id) : { fav: false, note: 0 }; }
     async _merken(d, neu) {
@@ -668,11 +691,13 @@
             <button class="tab ${this._tab === 'fav' ? 'an' : ''}" data-t="fav" aria-label="${L('Favoriten')}">♥<span class="zahl">${basis.filter((d) => { const w = this._wert(d.id); return w.fav || w.note; }).length}</span></button>
           </div>
           <input class="suche" placeholder="${L('Suchen …')}" value="${esc(this._suche)}">
+          <button class="knopf" data-a="filter" aria-label="${L('Filter')}"></button>
           <button class="knopf rundk" data-a="zufall" aria-label="${L('Überrasch mich')}">${WUERFEL}</button>
           <button class="knopf" data-a="kaufen">${L('Was kaufen?')}</button>
           <button class="knopf gold" data-a="inv">${L('Meine Flaschen')}<span class="zahl">${(this._bestand || []).length}</span></button>
           <button class="knopf" data-a="einkauf" aria-label="${L('Einkaufsliste')}"><ha-icon icon="mdi:cart-outline" style="--mdc-icon-size:18px;vertical-align:-4px"></ha-icon><span class="zahl" id="ek">${this._einkaufZahl()}</span></button>`;
         this._kopf.querySelectorAll('.tab').forEach((b) => b.onclick = () => { this._tab = b.dataset.t; this._render(); this._raster.scrollTop = 0; });
+        this._kopf.querySelector('[data-a=filter]').onclick = () => this._filterAuf(this._fpanel.hidden);
         this._kopf.querySelector('[data-a=inv]').onclick = () => this._inventar();
         this._kopf.querySelector('[data-a=zufall]').onclick = () => this._zufall();
         this._kopf.querySelector('[data-a=kaufen]').onclick = () => this._kaufen();
@@ -680,10 +705,10 @@
         const s = this._kopf.querySelector('.suche');
         s.oninput = () => { this._suche = s.value; this._rasterRender(); };
       }
-      this._rasterRender();
+      this._filterKnopf(); this._rasterRender();
     }
     _rasterRender() {
-      const l = this._liste();
+      const l = this._liste(); this._fpanel.querySelector('[data-f=zu]').textContent = l.length === 1 ? L('1 Cocktail anzeigen') : L('{0} Cocktails anzeigen', l.length);
       if (this._fehler) { this._raster.innerHTML = `<div class="hinweis">${esc(this._fehler)}</div>`; return; }
       if (this._hass && !this._hass.states[this._cfg.bottles] && this._tab !== 'alle') {
         this._raster.innerHTML = `<div class="hinweis">${L('Die Liste <b>{0}</b> gibt es noch nicht.<br>Lege sie in Home Assistant unter <b>To-do-Listen</b> an oder wähle in den Einstellungen der Karte eine andere.', esc(this._cfg.bottles))}</div>`; return;
