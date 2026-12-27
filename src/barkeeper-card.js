@@ -178,6 +178,8 @@
   .knopf.gold { background: rgba(255,184,77,0.18); border-color: rgba(255,184,77,0.6); }
   .suche { flex:1; min-width:120px; background: rgba(255,255,255,0.11); border:1px solid transparent; border-radius:999px;
     color:#fff; padding:9px 16px; font: inherit; font-size:14px; outline:none; }
+  .sfeld { position:relative; flex:1; min-width:120px; display:flex; } .sfeld .suche { width:100%; min-width:0; padding-right:44px; }
+  .sweg { position:absolute; right:0; top:0; bottom:0; width:44px; padding:0; border:0; background:none; color:rgba(255,255,255,0.75); font-size:15px; line-height:1; cursor:pointer; } .sweg[hidden] { display:none; }
   .wrap { position:relative; }
   .fdecke { position:fixed; inset:0; z-index:8; } .fpanel { position:absolute; z-index:9; right:20px; width:min(680px, calc(100% - 40px)); box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden;
     border-radius:24px; background:#1a2233; box-shadow:0 18px 50px rgba(0,0,0,0.55); animation:fauf .16s ease-out; } .fdecke[hidden], .fpanel[hidden] { display:none; }
@@ -212,8 +214,8 @@
   .marke { position:absolute; top:8px; right:8px; background: rgba(48,209,88,0.9); color:#002b0c; font-size:11px; font-weight:700;
     border-radius:999px; padding:3px 8px; }
   .wrap.klar { background:none; }
-  @media (max-width: 1280px) { .kopf { gap:8px; } .tabs { gap:6px; } .tab, .knopf { padding:9px 13px; } .suche { min-width:100px; } }
-  @media (max-width: 1000px) { .kopf { flex-wrap:wrap; } .suche { order:5; flex-basis:100%; } .eingabe .suche { order:0; flex-basis:auto; } }
+  @media (max-width: 1280px) { .kopf { gap:8px; } .tabs { gap:6px; } .tab, .knopf { padding:9px 13px; } .sfeld { min-width:100px; } }
+  @media (max-width: 1000px) { .kopf { flex-wrap:wrap; } .sfeld { order:5; flex-basis:100%; } }
   @media (max-width: 700px) {
     .wrap { padding:10px; } .fpanel { right:10px; width:calc(100% - 20px); } .kopf { padding:10px; gap:8px; border-radius:20px; } .tabs { order:4; flex-basis:100%; overflow-x:auto; scrollbar-width:none; }
     .tab, .knopf { padding:9px 12px; } .overlay { padding:8px; } .dialog { max-height:calc(100vh - 16px); border-radius:20px; }
@@ -690,7 +692,7 @@
             <button class="tab ${this._tab === 'alle' ? 'an' : ''}" data-t="alle">${L('Alle')}<span class="zahl">${basis.length}</span></button>
             <button class="tab ${this._tab === 'fav' ? 'an' : ''}" data-t="fav" aria-label="${L('Favoriten')}">♥<span class="zahl">${basis.filter((d) => { const w = this._wert(d.id); return w.fav || w.note; }).length}</span></button>
           </div>
-          <input class="suche" placeholder="${L('Suchen …')}" value="${esc(this._suche)}">
+          <div class="sfeld"><input class="suche" placeholder="${L('Suchen …')}" value="${esc(this._suche)}"><button class="sweg" aria-label="${L('Suche löschen')}" ${this._suche ? '' : 'hidden'}>✕</button></div>
           <button class="knopf" data-a="filter" aria-label="${L('Filter')}"></button>
           <button class="knopf rundk" data-a="zufall" aria-label="${L('Überrasch mich')}">${WUERFEL}</button>
           <button class="knopf" data-a="kaufen">${L('Was kaufen?')}</button>
@@ -703,7 +705,9 @@
         this._kopf.querySelector('[data-a=kaufen]').onclick = () => this._kaufen();
         this._kopf.querySelector('[data-a=einkauf]').onclick = () => { if (!melden(this, 'cart')) return; history.pushState(null, '', '/todo?entity_id=' + encodeURIComponent(this._cfg.shopping_list)); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
         const s = this._kopf.querySelector('.suche');
-        s.oninput = () => { this._suche = s.value; this._rasterRender(); };
+        const x = this._kopf.querySelector('.sweg');
+        s.oninput = () => { this._suche = s.value; x.hidden = !s.value; this._rasterRender(); };
+        x.onclick = () => { s.value = ''; s.oninput(); s.blur(); this._raster.scrollTop = 0; this._render(); };
       }
       this._filterKnopf(); this._rasterRender();
     }
