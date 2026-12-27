@@ -102,6 +102,7 @@
   const M_RE = new RegExp('(?<![A-Za-zÄÖÜäöüß])(' + Object.keys(MENGEN).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-zÄÖÜäöüß])', 'g');
   const wort = (s) => (LANG === 'en' ? s.replace(M_RE, (x) => MENGEN[x]).replace(/(\d),(\d)/g, '$1.$2').replace(/(^|\s)([2-9]|\d+[-–]\d+) (strip|slice|cube|piece|wedge|cup|glass|dash|splash|pinch|sprig)(?=$|\s)/g, (_, a, n, x) => `${a}${n} ${x}${/sh$|ch$|ss$/.test(x) ? 'es' : 's'}`) : s);
   const menge = (m, f) => wort(mengeDe(m, f));
+  let ML = false;
   const mengeDe = (m, f) => {
     const s = (m || '').trim(); if (!s) return '';
     const v = /^(Saft von|juice of|Juice of)\s+(\d.*)$/.exec(s); if (v) return v[1] + ' ' + mengeDe(v[2], f);
@@ -111,6 +112,7 @@
     let met = /^(cl|ml|l)\b/i.test(rest);
     if (/^oz\b/i.test(rest)) { a *= 3; if (b) b *= 3; rest = rest.replace(/^oz\b/i, 'cl'); met = true; }
     a *= f; if (b) b *= f;
+    if (ML && met) { const k = /^cl/i.test(rest) ? 10 : /^l/i.test(rest) ? 1000 : 1; a *= k; if (b) b *= k; rest = rest.replace(/^(cl|ml|l)\b/i, 'ml'); }
     return (schoen(a, met) + (b ? '–' + schoen(b, met) : '') + (rest ? ' ' + rest : '')).trim();
   };
   // Flaschen, die man eintragen kann, auch wenn kein Rezept sie namentlich nennt
@@ -456,7 +458,8 @@
   class BarkeeperCard extends HTMLElement {
     setConfig(config) {
       const alt = this._cfg;
-      this._cfg = Object.assign({ title: 'Bar', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '' }, config || {});
+      this._cfg = Object.assign({ title: 'Bar', bottles: 'todo.bar', shopping_list: 'todo.shopping_list', favorites: '', recipes: '', builtin: true, photos: true, transparent: false, height: '', unit: 'cl' }, config || {});
+      ML = this._cfg.unit === 'ml';
       this._tab = this._tab || 'kann';
       this._suche = this._suche || '';
       this._basis = this._basis || 'alle';
@@ -475,11 +478,11 @@
     static getConfigForm() {
       const liste = { entity: { filter: { domain: 'todo' } } };
       const T = { title: 'Titel', bottles: 'Liste für deine Flaschen', shopping_list: 'Einkaufsliste', favorites: 'Liste für Favoriten (leer: nur in diesem Browser)',
-        recipes: 'Eigene Rezepte (Adresse einer JSON-Datei)', builtin: 'Mitgelieferte Rezepte zeigen', photos: 'Fotos laden (von images.unsplash.com)', transparent: 'Ohne eigenen Hintergrund', height: 'Höhe (z. B. 700px)' };
+        recipes: 'Eigene Rezepte (Adresse einer JSON-Datei)', builtin: 'Mitgelieferte Rezepte zeigen', photos: 'Fotos laden (von images.unsplash.com)', transparent: 'Ohne eigenen Hintergrund', height: 'Höhe (z. B. 700px)', unit: 'Mengen in' };
       return {
         schema: [{ name: 'title', selector: { text: {} } }, { name: 'bottles', required: true, selector: liste }, { name: 'shopping_list', selector: liste }, { name: 'favorites', selector: liste },
           { name: 'recipes', selector: { text: {} } }, { name: 'builtin', default: true, selector: { boolean: {} } }, { name: 'photos', default: true, selector: { boolean: {} } },
-          { name: 'transparent', selector: { boolean: {} } }, { name: 'height', selector: { text: {} } }],
+          { name: 'transparent', selector: { boolean: {} } }, { name: 'unit', default: 'cl', selector: { select: { mode: 'dropdown', options: ['cl', 'ml'] } } }, { name: 'height', selector: { text: {} } }],
         computeLabel: (s) => T[s.name] || s.name,
       };
     }

@@ -65,6 +65,7 @@ shopping_list: todo.shopping_list
 | `photos` | `true` | Load photos from images.unsplash.com. With `false`, or offline, the card draws the glass itself |
 | `title` | `Bar` | Heading |
 | `transparent` | `false` | No background of its own, for dashboards with a dark wallpaper |
+| `unit` | `cl` | Show volumes in `cl` or `ml` |
 | `height` | full view | CSS height, e.g. `700px` |
 
 ## For other cards and scripts
